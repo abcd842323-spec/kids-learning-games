@@ -1,0 +1,582 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <title>Kids Quiz Game — बच्चों का क्विज़ खेल</title>
+    <style>
+      button, [role="button"], select, summary, input:not([type="checkbox"], [type="radio"]) { min-height: 2rem; }
+
+      :root {
+        --bg: #fff7ea;
+        --bg-soft: #ffedd3;
+        --card: #ffffff;
+        --ink: #4a2c14;
+        --ink-soft: #7a5a3a;
+        --saffron: #f5820b;
+        --saffron-deep: #d96a00;
+        --marigold: #ffb703;
+        --leaf: #2e9e4f;
+        --leaf-deep: #1f7a3a;
+        --berry: #e63946;
+        --sky: #219ebc;
+        --grape: #7b4ba8;
+        --line: #f3d9b8;
+        --shadow: 0 6px 0 rgba(180, 110, 20, .18), 0 14px 28px rgba(120, 60, 0, .10);
+        --radius: 22px;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #241407;
+          --bg-soft: #33200d;
+          --card: #3a2410;
+          --ink: #ffe9cf;
+          --ink-soft: #e8c9a3;
+          --saffron: #ff9a2e;
+          --saffron-deep: #f5820b;
+          --marigold: #ffc93c;
+          --leaf: #4cc96f;
+          --leaf-deep: #35a854;
+          --berry: #ff6b76;
+          --sky: #4fc3dc;
+          --grape: #b48ce0;
+          --line: #5a3c1c;
+          --shadow: 0 6px 0 rgba(0,0,0,.35), 0 14px 28px rgba(0,0,0,.35);
+        }
+      }
+
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Baloo 2", "Comic Sans MS", "Segoe UI", system-ui, sans-serif;
+        background:
+          radial-gradient(circle at 12% 8%, var(--bg-soft) 0 90px, transparent 91px),
+          radial-gradient(circle at 88% 22%, var(--bg-soft) 0 70px, transparent 71px),
+          radial-gradient(circle at 80% 92%, var(--bg-soft) 0 110px, transparent 111px),
+          var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+      }
+      .wrap { max-width: 640px; margin: 0 auto; padding: 18px 16px 30px; }
+
+      /* ---------- Header band ---------- */
+      .sun {
+        width: 74px; height: 74px; margin: 6px auto 0;
+      }
+      h1 {
+        text-align: center; margin: 6px 0 2px;
+        font-size: clamp(1.9rem, 7vw, 2.7rem); line-height: 1.15; font-weight: 800;
+        color: var(--saffron-deep);
+      }
+      .subtitle {
+        text-align: center; margin: 0 0 18px;
+        font-size: clamp(1rem, 4vw, 1.2rem); color: var(--ink-soft); font-weight: 600;
+      }
+
+      /* ---------- Cards & screens ---------- */
+      .card {
+        background: var(--card); border: 3px solid var(--line);
+        border-radius: var(--radius); box-shadow: var(--shadow);
+        padding: 20px 18px;
+      }
+      .screen { display: none; }
+      .screen.active { display: block; animation: pop .35s ease; }
+      @keyframes pop { from { transform: scale(.97); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+      @media (prefers-reduced-motion: reduce) {
+        .screen.active { animation: none; }
+        * { transition: none !important; }
+      }
+
+      /* ---------- Round picker ---------- */
+      .round-btn {
+        display: flex; align-items: center; gap: 14px; width: 100%;
+        text-align: left; cursor: pointer; margin: 0 0 14px;
+        padding: 16px; border-radius: 18px; border: 3px solid transparent;
+        font: inherit; color: #fff; min-height: 84px;
+        transition: transform .12s ease;
+      }
+      .round-btn:active { transform: scale(.98); }
+      .round-btn .r-num {
+        flex: 0 0 auto; width: 54px; height: 54px; border-radius: 50%;
+        background: rgba(255,255,255,.28); display: grid; place-items: center;
+        font-size: 1.7rem; font-weight: 800;
+      }
+      .round-btn .r-hi { display: block; font-size: 1.35rem; font-weight: 800; line-height: 1.2; }
+      .round-btn .r-en { display: block; font-size: .95rem; font-weight: 600; opacity: .92; }
+      .round-btn .r-stars { margin-left: auto; font-size: 1rem; font-weight: 800; background: rgba(0,0,0,.15); padding: 6px 10px; border-radius: 999px; white-space: nowrap; }
+      .r1 { background: var(--leaf); }
+      .r2 { background: var(--sky); }
+      .r3 { background: var(--berry); }
+      .howto { text-align: center; color: var(--ink-soft); font-weight: 600; margin: 4px 2px 16px; font-size: 1rem; }
+
+      /* ---------- Quiz HUD ---------- */
+      .hud { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+      .hud .round-tag {
+        background: var(--saffron); color: #fff; font-weight: 800;
+        padding: 6px 12px; border-radius: 999px; font-size: .95rem; white-space: nowrap;
+      }
+      .hud .q-count { font-weight: 800; color: var(--ink-soft); white-space: nowrap; }
+      .hud .star-box { margin-left: auto; display: flex; align-items: center; gap: 5px; font-weight: 800; font-size: 1.15rem; }
+      .star-ico { width: 26px; height: 26px; }
+      .progress { height: 14px; background: var(--bg-soft); border-radius: 999px; overflow: hidden; border: 2px solid var(--line); margin-bottom: 18px; }
+      .progress > div { height: 100%; width: 0%; background: linear-gradient(90deg, var(--marigold), var(--saffron)); border-radius: 999px; transition: width .4s ease; }
+
+      .q-pic { width: 128px; height: 128px; margin: 0 auto 8px; }
+      .q-pic svg, .opt-pic svg { width: 100%; height: 100%; display: block; }
+      .q-hi { text-align: center; font-size: clamp(1.45rem, 6vw, 1.9rem); font-weight: 800; line-height: 1.3; margin: 4px 0 2px; }
+      .q-en { text-align: center; font-size: clamp(1rem, 4vw, 1.15rem); color: var(--ink-soft); font-weight: 600; margin: 0 0 18px; }
+
+      .options { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+      .opt {
+        font: inherit; cursor: pointer; border-radius: 18px; min-height: 118px;
+        background: var(--card); border: 3px solid var(--line); color: var(--ink);
+        padding: 12px 8px 10px; display: flex; flex-direction: column; align-items: center; gap: 6px;
+        transition: transform .12s ease, border-color .12s ease, background .12s ease;
+      }
+      .opt:active { transform: scale(.97); }
+      .opt .opt-pic { width: 62px; height: 62px; }
+      .opt .opt-num { font-size: 2.3rem; font-weight: 800; line-height: 1; color: var(--saffron-deep); }
+      .opt .opt-hi { font-size: 1.2rem; font-weight: 800; line-height: 1.15; }
+      .opt .opt-en { font-size: .85rem; font-weight: 600; color: var(--ink-soft); }
+      .opt.correct { border-color: var(--leaf); background: rgba(46,158,79,.14); }
+      .opt.wrong { border-color: var(--berry); background: rgba(230,57,70,.10); animation: wiggle .35s ease; }
+      .opt.dim { opacity: .45; }
+      @keyframes wiggle { 0%,100% { transform: translateX(0); } 25% { transform: translateX(-6px); } 75% { transform: translateX(6px); } }
+
+      .feedback { min-height: 58px; margin-top: 16px; text-align: center; }
+      .praise { font-size: 1.35rem; font-weight: 800; color: var(--leaf-deep); }
+      .hint { font-size: 1.05rem; font-weight: 700; color: var(--ink-soft); }
+      .hint b { color: var(--saffron-deep); }
+      .next-btn, .big-btn {
+        font: inherit; cursor: pointer; border: none; border-radius: 999px;
+        background: var(--saffron); color: #fff; font-weight: 800; font-size: 1.2rem;
+        padding: 14px 30px; min-height: 54px; box-shadow: 0 5px 0 var(--saffron-deep);
+        transition: transform .12s ease;
+      }
+      .next-btn:active, .big-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--saffron-deep); }
+      .next-btn { display: none; margin: 6px auto 0; }
+      .next-btn.show { display: block; }
+      .quit-btn {
+        font: inherit; cursor: pointer; background: none; border: none; color: var(--ink-soft);
+        font-weight: 700; font-size: .95rem; padding: 10px 14px; min-height: 40px; text-decoration: underline;
+      }
+
+      /* ---------- Result ---------- */
+      .trophy { width: 150px; height: 150px; margin: 4px auto 6px; }
+      .result-title { text-align: center; font-size: clamp(1.7rem, 6.5vw, 2.3rem); font-weight: 800; color: var(--saffron-deep); margin: 4px 0 2px; }
+      .result-sub { text-align: center; color: var(--ink-soft); font-weight: 600; margin: 0 0 14px; font-size: 1.05rem; }
+      .star-row { display: flex; justify-content: center; gap: 8px; margin: 10px 0 16px; flex-wrap: wrap; }
+      .star-row .star-ico { width: 44px; height: 44px; }
+      .star-off { opacity: .22; filter: grayscale(1); }
+      .score-line { text-align: center; font-size: 1.25rem; font-weight: 800; margin: 0 0 20px; }
+      .result-btns { display: flex; flex-direction: column; gap: 12px; align-items: center; }
+      .big-btn.green { background: var(--leaf); box-shadow: 0 5px 0 var(--leaf-deep); }
+      .big-btn.green:active { box-shadow: 0 2px 0 var(--leaf-deep); }
+      .big-btn.ghost { background: var(--card); color: var(--saffron-deep); border: 3px solid var(--saffron); box-shadow: none; }
+
+      footer { text-align: center; margin-top: 22px; color: var(--ink-soft); font-weight: 700; font-size: .95rem; }
+      footer .heart { color: var(--berry); }
+
+      .burst { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 5; }
+      .burst span { position: absolute; font-size: 26px; animation: fall 1s ease-out forwards; }
+      @keyframes fall { from { transform: translateY(-10px) rotate(0); opacity: 1; } to { transform: translateY(46vh) rotate(300deg); opacity: 0; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <svg class="sun" viewBox="0 0 100 100" aria-hidden="true">
+        <g stroke="#f5820b" stroke-width="5" stroke-linecap="round">
+          <line x1="50" y1="4" x2="50" y2="14"/><line x1="50" y1="86" x2="50" y2="96"/>
+          <line x1="4" y1="50" x2="14" y2="50"/><line x1="86" y1="50" x2="96" y2="50"/>
+          <line x1="17" y1="17" x2="24" y2="24"/><line x1="76" y1="76" x2="83" y2="83"/>
+          <line x1="83" y1="17" x2="76" y2="24"/><line x1="24" y1="76" x2="17" y2="83"/>
+        </g>
+        <circle cx="50" cy="50" r="24" fill="#ffb703"/>
+        <circle cx="42" cy="46" r="3.2" fill="#4a2c14"/><circle cx="58" cy="46" r="3.2" fill="#4a2c14"/>
+        <path d="M40 58 Q50 67 60 58" fill="none" stroke="#4a2c14" stroke-width="3.5" stroke-linecap="round"/>
+        <circle cx="35" cy="54" r="4" fill="#ff9d5c" opacity=".8"/><circle cx="65" cy="54" r="4" fill="#ff9d5c" opacity=".8"/>
+      </svg>
+      <h1>बच्चों का क्विज़ खेल</h1>
+      <p class="subtitle">Kids Quiz Game — खेलो, सीखो और तारे जीतो!</p>
+
+      <!-- ===== HOME / ROUND PICKER ===== -->
+      <section id="screen-home" class="screen active">
+        <p class="howto">एक राउंड चुनो — हर राउंड में 8 मज़ेदार सवाल!<br />Pick a round — 8 fun questions in each!</p>
+        <button class="round-btn r1" data-round="0">
+          <span class="r-num">1</span>
+          <span><span class="r-hi">आसान राउंड</span><span class="r-en">Easy Round — जानवर, रंग, आकार</span></span>
+          <span class="r-stars" id="best-0"></span>
+        </button>
+        <button class="round-btn r2" data-round="1">
+          <span class="r-num">2</span>
+          <span><span class="r-hi">मीडियम राउंड</span><span class="r-en">Medium Round — गिनती और Hindi Words</span></span>
+          <span class="r-stars" id="best-1"></span>
+        </button>
+        <button class="round-btn r3" data-round="2">
+          <span class="r-num">3</span>
+          <span><span class="r-hi">चैंपियन राउंड</span><span class="r-en">Champion Round — बड़े बच्चों के लिए GK</span></span>
+          <span class="r-stars" id="best-2"></span>
+        </button>
+        <div class="card" style="text-align:center;">
+          <p style="margin:0; font-weight:700; font-size:1.05rem;">सही जवाब = ⭐ तारा मिलेगा &nbsp;•&nbsp; गलत जवाब = प्यारा सा हिंट मिलेगा</p>
+          <p style="margin:6px 0 0; color:var(--ink-soft); font-weight:600;">Right answer earns a star • A wrong answer gives a friendly hint. No losing, only learning!</p>
+        </div>
+      </section>
+
+      <!-- ===== QUIZ ===== -->
+      <section id="screen-quiz" class="screen">
+        <div class="card">
+          <div class="hud">
+            <span class="round-tag" id="hud-round">राउंड 1</span>
+            <span class="q-count" id="hud-count">सवाल 1 / 8</span>
+            <span class="star-box">
+              <svg class="star-ico" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 L63 36 L95 38 L70 59 L78 91 L50 73 L22 91 L30 59 L5 38 L37 36 Z" fill="#ffb703" stroke="#d96a00" stroke-width="4" stroke-linejoin="round"/></svg>
+              <span id="hud-stars">0</span>
+            </span>
+          </div>
+          <div class="progress"><div id="progress-bar"></div></div>
+          <div class="q-pic" id="q-pic"></div>
+          <p class="q-hi" id="q-hi"></p>
+          <p class="q-en" id="q-en"></p>
+          <div class="options" id="options"></div>
+          <div class="feedback" id="feedback"></div>
+          <button class="next-btn" id="next-btn">अगला सवाल →</button>
+          <div style="text-align:center;"><button class="quit-btn" id="quit-btn">← राउंड छोड़ो (Quit round)</button></div>
+        </div>
+      </section>
+
+      <!-- ===== RESULT ===== -->
+      <section id="screen-result" class="screen">
+        <div class="card">
+          <svg class="trophy" viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M28 14 h44 v22 a22 22 0 0 1 -44 0 Z" fill="#ffb703" stroke="#d96a00" stroke-width="3"/>
+            <path d="M28 20 H12 a12 12 0 0 0 18 10" fill="none" stroke="#d96a00" stroke-width="4"/>
+            <path d="M72 20 h16 a12 12 0 0 1 -18 10" fill="none" stroke="#d96a00" stroke-width="4"/>
+            <rect x="44" y="56" width="12" height="12" fill="#d96a00"/>
+            <rect x="32" y="68" width="36" height="9" rx="3" fill="#b45309"/>
+            <rect x="26" y="77" width="48" height="9" rx="3" fill="#92400e"/>
+            <path d="M50 22 L54 31 L64 32 L56 38 L58 48 L50 42 L42 48 L44 38 L36 32 L46 31 Z" fill="#fff3d6"/>
+          </svg>
+          <p class="result-title" id="result-title">वाह! तुम चैंपियन हो!</p>
+          <p class="result-sub" id="result-sub">You finished the round!</p>
+          <div class="star-row" id="star-row"></div>
+          <p class="score-line" id="score-line"></p>
+          <div class="result-btns">
+            <button class="big-btn green" id="next-round-btn">अगला राउंड खेलो →</button>
+            <button class="big-btn" id="again-btn">फिर से खेलो (Play Again)</button>
+            <button class="big-btn ghost" id="home-btn">सारे राउंड देखो (All Rounds)</button>
+          </div>
+        </div>
+      </section>
+
+      <footer>Good Morning Kids <span class="heart">♥</span> By Mahesh Kumar</footer>
+    </div>
+
+    <div class="burst" id="burst"></div>
+
+    <script>
+      /* ============ Picture library (hand-drawn SVG) ============ */
+      var P = {
+        cow: '<svg viewBox="0 0 100 100"><path d="M14 30 Q6 44 16 50" fill="#f3d9b8" stroke="#b08968" stroke-width="2.5"/><path d="M86 30 Q94 44 84 50" fill="#f3d9b8" stroke="#b08968" stroke-width="2.5"/><path d="M22 22 Q14 8 26 12 Q30 18 26 24 Z" fill="#e8c07a"/><path d="M78 22 Q86 8 74 12 Q70 18 74 24 Z" fill="#e8c07a"/><ellipse cx="50" cy="52" rx="32" ry="30" fill="#ffffff" stroke="#b08968" stroke-width="2.5"/><ellipse cx="32" cy="40" rx="8" ry="6" fill="#e8e0d5"/><ellipse cx="68" cy="66" rx="7" ry="5" fill="#e8e0d5"/><ellipse cx="50" cy="68" rx="17" ry="12" fill="#f6b8c1" stroke="#d98a94" stroke-width="2"/><circle cx="44" cy="68" r="2.6" fill="#8a4b54"/><circle cx="56" cy="68" r="2.6" fill="#8a4b54"/><circle cx="40" cy="46" r="3.6" fill="#33231a"/><circle cx="60" cy="46" r="3.6" fill="#33231a"/></svg>',
+        dog: '<svg viewBox="0 0 100 100"><ellipse cx="22" cy="42" rx="10" ry="20" fill="#8a5a2b"/><ellipse cx="78" cy="42" rx="10" ry="20" fill="#8a5a2b"/><circle cx="50" cy="52" rx="30" ry="28" fill="#c98d4b"/><ellipse cx="50" cy="64" rx="14" ry="10" fill="#f0d7ae"/><ellipse cx="50" cy="58" rx="6" ry="4.5" fill="#33231a"/><path d="M50 62 v6 M44 72 Q50 77 56 72" stroke="#33231a" stroke-width="2.5" fill="none" stroke-linecap="round"/><path d="M46 74 q4 8 8 0 q0 6 -4 6 q-4 0 -4 -6" fill="#e63946"/><circle cx="39" cy="46" r="3.6" fill="#33231a"/><circle cx="61" cy="46" r="3.6" fill="#33231a"/></svg>',
+        cat: '<svg viewBox="0 0 100 100"><path d="M26 34 L22 12 L42 24 Z" fill="#f59e0b" stroke="#d97706" stroke-width="2"/><path d="M74 34 L78 12 L58 24 Z" fill="#f59e0b" stroke="#d97706" stroke-width="2"/><path d="M28 32 L26 18 L38 26 Z" fill="#f6b8c1"/><path d="M72 32 L74 18 L62 26 Z" fill="#f6b8c1"/><circle cx="50" cy="56" r="30" fill="#fbbf24" stroke="#d97706" stroke-width="2"/><circle cx="39" cy="52" r="3.8" fill="#33231a"/><circle cx="61" cy="52" r="3.8" fill="#33231a"/><path d="M46 62 h8 l-4 5 Z" fill="#e0658a"/><path d="M50 67 q0 5 -6 5 M50 67 q0 5 6 5" stroke="#33231a" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M12 56 h16 M14 66 l15 -3 M88 56 H72 M86 66 l-15 -3" stroke="#b45309" stroke-width="2.2" stroke-linecap="round"/></svg>',
+        lion: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#d97706"/><circle cx="50" cy="50" r="27" fill="#fbbf24"/><circle cx="41" cy="46" r="3.4" fill="#33231a"/><circle cx="59" cy="46" r="3.4" fill="#33231a"/><ellipse cx="50" cy="58" rx="6" ry="4.5" fill="#92400e"/><path d="M50 62 v4 M43 68 Q50 73 57 68" stroke="#33231a" stroke-width="2.4" fill="none" stroke-linecap="round"/><ellipse cx="50" cy="64" rx="13" ry="9" fill="#fde68a" opacity=".7"/></svg>',
+        elephant: '<svg viewBox="0 0 100 100"><ellipse cx="24" cy="48" rx="13" ry="18" fill="#9db2c8" stroke="#71879e" stroke-width="2"/><ellipse cx="76" cy="48" rx="13" ry="18" fill="#9db2c8" stroke="#71879e" stroke-width="2"/><circle cx="50" cy="48" r="28" fill="#b8c9da" stroke="#71879e" stroke-width="2"/><path d="M50 58 q-3 16 2 24 q2 4 7 3 q4 -1 2 -6 q-4 -3 -4 -12 v-9 Z" fill="#b8c9da" stroke="#71879e" stroke-width="2"/><circle cx="40" cy="44" r="3.4" fill="#26303a"/><circle cx="62" cy="44" r="3.4" fill="#26303a"/><path d="M28 26 q6 -8 14 -6 M72 26 q-6 -8 -14 -6" stroke="#71879e" stroke-width="3" fill="none" stroke-linecap="round"/></svg>',
+        goat: '<svg viewBox="0 0 100 100"><path d="M30 26 Q18 12 28 8 Q38 14 34 28 Z" fill="#e8e0d5" stroke="#a89a86" stroke-width="2"/><path d="M70 26 Q82 12 72 8 Q62 14 66 28 Z" fill="#e8e0d5" stroke="#a89a86" stroke-width="2"/><ellipse cx="18" cy="44" rx="7" ry="12" fill="#d9cfc0"/><ellipse cx="82" cy="44" rx="7" ry="12" fill="#d9cfc0"/><ellipse cx="50" cy="52" rx="27" ry="30" fill="#f5efe4" stroke="#a89a86" stroke-width="2"/><path d="M44 78 q6 10 12 0 l-2 10 h-8 Z" fill="#d9cfc0"/><ellipse cx="50" cy="64" rx="11" ry="8" fill="#e9ded0"/><circle cx="46" cy="63" r="2.2" fill="#6b5d4f"/><circle cx="54" cy="63" r="2.2" fill="#6b5d4f"/><circle cx="39" cy="46" r="3.4" fill="#33231a"/><circle cx="61" cy="46" r="3.4" fill="#33231a"/></svg>',
+        monkey: '<svg viewBox="0 0 100 100"><circle cx="18" cy="48" r="10" fill="#a9743f"/><circle cx="82" cy="48" r="10" fill="#a9743f"/><circle cx="18" cy="48" r="5" fill="#f0d7ae"/><circle cx="82" cy="48" r="5" fill="#f0d7ae"/><circle cx="50" cy="50" r="30" fill="#b9834e"/><ellipse cx="50" cy="58" rx="19" ry="15" fill="#f0d7ae"/><circle cx="40" cy="44" r="3.6" fill="#33231a"/><circle cx="60" cy="44" r="3.6" fill="#33231a"/><ellipse cx="50" cy="54" rx="5" ry="3.6" fill="#8a5a2b"/><path d="M42 64 Q50 70 58 64" stroke="#33231a" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>',
+        fish: '<svg viewBox="0 0 100 100"><path d="M78 50 L96 32 Q92 50 96 68 Z" fill="#0284c7"/><path d="M8 50 Q30 22 58 26 Q84 30 90 50 Q84 70 58 74 Q30 78 8 50 Z" fill="#f97316"/><path d="M40 28 Q48 50 40 72" stroke="#ea580c" stroke-width="4" fill="none"/><circle cx="28" cy="44" r="4" fill="#fff"/><circle cx="28" cy="44" r="2.2" fill="#33231a"/><path d="M12 58 Q20 62 26 58" stroke="#c2410c" stroke-width="2.5" fill="none" stroke-linecap="round"/><circle cx="66" cy="34" r="3" fill="#7dd3fc"/><circle cx="76" cy="24" r="4" fill="#7dd3fc"/></svg>',
+        duck: '<svg viewBox="0 0 100 100"><ellipse cx="48" cy="64" rx="30" ry="20" fill="#fde047"/><circle cx="66" cy="38" r="17" fill="#fde047"/><path d="M78 38 q14 2 12 8 q-1 5 -12 4 Z" fill="#f97316"/><circle cx="70" cy="34" r="3" fill="#33231a"/><path d="M30 60 q10 -8 20 -2 q-8 8 -20 2" fill="#facc15"/><path d="M14 84 q34 8 68 0" stroke="#38bdf8" stroke-width="4" fill="none" stroke-linecap="round"/></svg>',
+        frog: '<svg viewBox="0 0 100 100"><circle cx="32" cy="30" r="11" fill="#4ade80" stroke="#16a34a" stroke-width="2"/><circle cx="68" cy="30" r="11" fill="#4ade80" stroke="#16a34a" stroke-width="2"/><circle cx="32" cy="30" r="4.5" fill="#fff"/><circle cx="68" cy="30" r="4.5" fill="#fff"/><circle cx="32" cy="31" r="2.4" fill="#14532d"/><circle cx="68" cy="31" r="2.4" fill="#14532d"/><ellipse cx="50" cy="58" rx="34" ry="26" fill="#4ade80" stroke="#16a34a" stroke-width="2"/><path d="M32 60 Q50 74 68 60" stroke="#14532d" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="28" cy="54" r="5" fill="#f9a8d4" opacity=".8"/><circle cx="72" cy="54" r="5" fill="#f9a8d4" opacity=".8"/></svg>',
+        apple: '<svg viewBox="0 0 100 100"><path d="M50 30 C40 16 18 22 16 44 C14 66 32 88 50 84 C68 88 86 66 84 44 C82 22 60 16 50 30 Z" fill="#e63946" stroke="#b91c1c" stroke-width="2.5"/><path d="M50 30 Q52 16 62 12" stroke="#92400e" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M54 14 Q72 4 76 18 Q64 28 54 14 Z" fill="#2e9e4f"/><ellipse cx="34" cy="46" rx="6" ry="10" fill="#fff" opacity=".35"/></svg>',
+        banana: '<svg viewBox="0 0 100 100"><path d="M22 16 Q14 62 62 84 Q84 92 88 84 Q90 76 76 72 Q36 58 34 18 Z" fill="#fde047" stroke="#ca8a04" stroke-width="2.5"/><path d="M22 16 Q30 52 70 74" stroke="#eab308" stroke-width="3" fill="none"/><rect x="18" y="8" width="9" height="10" rx="3" fill="#92400e"/></svg>',
+        mango: '<svg viewBox="0 0 100 100"><path d="M50 24 C72 20 86 38 82 58 C78 80 58 90 42 84 C24 78 14 58 22 40 C28 27 38 26 50 24 Z" fill="#f59e0b" stroke="#d97706" stroke-width="2.5"/><path d="M50 24 Q54 12 66 10" stroke="#92400e" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M58 12 Q76 4 80 16 Q68 26 58 12 Z" fill="#2e9e4f"/><ellipse cx="36" cy="48" rx="7" ry="12" fill="#fcd34d" opacity=".8"/></svg>',
+        orange: '<svg viewBox="0 0 100 100"><circle cx="50" cy="58" r="34" fill="#fb923c" stroke="#ea580c" stroke-width="2.5"/><path d="M50 26 Q52 16 60 14" stroke="#92400e" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M54 16 Q72 6 78 18 Q66 30 54 16 Z" fill="#2e9e4f"/><circle cx="38" cy="48" r="2.4" fill="#ea580c"/><circle cx="62" cy="66" r="2.4" fill="#ea580c"/><circle cx="58" cy="42" r="2.4" fill="#ea580c"/></svg>',
+        grapes: '<svg viewBox="0 0 100 100"><path d="M50 22 Q54 10 64 8" stroke="#92400e" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M56 12 Q76 4 80 16 Q68 28 56 12 Z" fill="#2e9e4f"/><g fill="#8b5cf6" stroke="#6d28d9" stroke-width="2"><circle cx="34" cy="36" r="11"/><circle cx="56" cy="34" r="11"/><circle cx="72" cy="42" r="10"/><circle cx="28" cy="54" r="10"/><circle cx="48" cy="52" r="11"/><circle cx="66" cy="60" r="10"/><circle cx="38" cy="70" r="10"/><circle cx="56" cy="76" r="9"/><circle cx="46" cy="88" r="8"/></g><circle cx="30" cy="32" r="3" fill="#ddd6fe"/></svg>',
+        sun: '<svg viewBox="0 0 100 100"><g stroke="#f5820b" stroke-width="5" stroke-linecap="round"><line x1="50" y1="2" x2="50" y2="12"/><line x1="50" y1="88" x2="50" y2="98"/><line x1="2" y1="50" x2="12" y2="50"/><line x1="88" y1="50" x2="98" y2="50"/><line x1="16" y1="16" x2="23" y2="23"/><line x1="77" y1="77" x2="84" y2="84"/><line x1="84" y1="16" x2="77" y2="23"/><line x1="23" y1="77" x2="16" y2="84"/></g><circle cx="50" cy="50" r="24" fill="#ffb703"/><circle cx="42" cy="46" r="3" fill="#4a2c14"/><circle cx="58" cy="46" r="3" fill="#4a2c14"/><path d="M40 58 Q50 67 60 58" fill="none" stroke="#4a2c14" stroke-width="3.5" stroke-linecap="round"/></svg>',
+        moon: '<svg viewBox="0 0 100 100"><path d="M66 8 A38 38 0 1 0 66 92 A30 30 0 1 1 66 8 Z" fill="#facc15" stroke="#ca8a04" stroke-width="2.5"/><path d="M70 22 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5 Z" fill="#fde68a"/></svg>',
+        book: '<svg viewBox="0 0 100 100"><path d="M50 24 C40 14 22 12 12 16 V80 C22 76 40 78 50 86 C60 78 78 76 88 80 V16 C78 12 60 14 50 24 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="2.5"/><path d="M50 24 V86" stroke="#0284c7" stroke-width="3"/><path d="M20 28 q12 -3 22 2 M20 42 q12 -3 22 2 M20 56 q12 -3 22 2 M58 30 q10 -5 22 -2 M58 44 q10 -5 22 -2 M58 58 q10 -5 22 -2" stroke="#0369a1" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>',
+        water: '<svg viewBox="0 0 100 100"><path d="M50 8 C50 8 22 44 22 62 a28 24 0 0 0 56 0 C78 44 50 8 50 8 Z" fill="#38bdf8" stroke="#0284c7" stroke-width="2.5"/><ellipse cx="40" cy="62" rx="6" ry="10" fill="#e0f2fe" opacity=".8"/></svg>',
+        milk: '<svg viewBox="0 0 100 100"><path d="M34 22 h32 l4 66 a6 6 0 0 1 -6 6 H36 a6 6 0 0 1 -6 -6 Z" fill="#f1f5f9" stroke="#94a3b8" stroke-width="2.5"/><path d="M31 44 h38 l2 44 a6 6 0 0 1 -6 6 H35 a6 6 0 0 1 -6 -6 Z" fill="#ffffff"/><rect x="30" y="10" width="40" height="13" rx="4" fill="#e63946"/><circle cx="50" cy="66" r="11" fill="#e0f2fe" stroke="#0284c7" stroke-width="2"/></svg>',
+        rainbow: '<svg viewBox="0 0 100 100"><path d="M8 84 A42 42 0 0 1 92 84" fill="none" stroke="#e63946" stroke-width="9"/><path d="M19 84 A31 31 0 0 1 81 84" fill="none" stroke="#f59e0b" stroke-width="9"/><path d="M30 84 A20 20 0 0 1 70 84" fill="none" stroke="#2e9e4f" stroke-width="9"/><ellipse cx="12" cy="86" rx="12" ry="7" fill="#e0f2fe"/><ellipse cx="88" cy="86" rx="12" ry="7" fill="#e0f2fe"/></svg>',
+        flag: '<svg viewBox="0 0 100 100"><rect x="16" y="8" width="5" height="84" rx="2" fill="#92400e"/><path d="M21 12 h58 v14 H21 Z" fill="#f5820b"/><path d="M21 26 h58 v14 H21 Z" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1"/><path d="M21 40 h58 v14 H21 Z" fill="#2e9e4f"/><circle cx="50" cy="33" r="6" fill="none" stroke="#1e40af" stroke-width="2"/></svg>',
+        circle: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="38" fill="#e63946"/></svg>',
+        square: '<svg viewBox="0 0 100 100"><rect x="14" y="14" width="72" height="72" rx="6" fill="#219ebc"/></svg>',
+        triangle: '<svg viewBox="0 0 100 100"><path d="M50 12 L90 84 H10 Z" fill="#2e9e4f" stroke-linejoin="round"/></svg>',
+        star: '<svg viewBox="0 0 100 100"><path d="M50 6 L63 36 L95 38 L70 59 L78 91 L50 73 L22 91 L30 59 L5 38 L37 36 Z" fill="#ffb703" stroke="#d96a00" stroke-width="3" stroke-linejoin="round"/></svg>',
+        rectangle: '<svg viewBox="0 0 100 100"><rect x="8" y="26" width="84" height="48" rx="6" fill="#7b4ba8"/></svg>',
+        heart: '<svg viewBox="0 0 100 100"><path d="M50 86 C20 62 10 44 10 30 A20 20 0 0 1 50 22 A20 20 0 0 1 90 30 C90 44 80 62 50 86 Z" fill="#e63946"/></svg>',
+        sw_red: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#e63946" stroke="#b91c1c" stroke-width="3"/></svg>',
+        sw_green: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#2e9e4f" stroke="#1f7a3a" stroke-width="3"/></svg>',
+        sw_blue: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#219ebc" stroke="#14708c" stroke-width="3"/></svg>',
+        sw_yellow: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#ffd60a" stroke="#d9a400" stroke-width="3"/></svg>',
+        sw_orange: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#fb8500" stroke="#c26600" stroke-width="3"/></svg>',
+        sw_purple: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#7b4ba8" stroke="#5b3482" stroke-width="3"/></svg>',
+        sw_pink: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#ff7bac" stroke="#d14d82" stroke-width="3"/></svg>',
+        sw_brown: '<svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="40" fill="#8a5a2b" stroke="#66401c" stroke-width="3"/></svg>'
+      };
+
+      /* ============ Question bank ============ */
+      /* opt: [picKey|null, hindi, english] — picKey null + big number via num field */
+      function O(pic, hi, en, num) { return { pic: pic, hi: hi, en: en, num: num || null }; }
+
+      var ROUNDS = [
+        { nameHi: "राउंड 1 • आसान", nameEn: "Round 1 • Easy", questions: [
+          { pic: "cow", qHi: "कौन सा जानवर “मूँ-मूँ” बोलता है?", qEn: "Which animal says “Moo”?",
+            opts: [O("cow","गाय","Cow"), O("dog","कुत्ता","Dog"), O("cat","बिल्ली","Cat"), O("lion","शेर","Lion")], a: 0,
+            hintHi: "यह जानवर हमें दूध देता है!", hintEn: "This animal gives us milk!" },
+          { pic: "apple", qHi: "सेब का रंग कौन सा होता है?", qEn: "What colour is an apple?",
+            opts: [O("sw_blue","नीला","Blue"), O("sw_red","लाल","Red"), O("sw_purple","बैंगनी","Purple"), O("sw_pink","गुलाबी","Pink")], a: 1,
+            hintHi: "ऊपर तस्वीर में सेब देखो — वही रंग!", hintEn: "Look at the apple in the picture!" },
+          { pic: null, qHi: "त्रिकोण (Triangle) कौन सा है?", qEn: "Which one is a triangle?",
+            opts: [O("circle","गोला","Circle"), O("square","चौकोर","Square"), O("triangle","त्रिकोण","Triangle"), O("star","तारा","Star")], a: 2,
+            hintHi: "जिसके 3 कोने हों, वही त्रिकोण है!", hintEn: "It has 3 corners!" },
+          { pic: null, qHi: "केला कौन सा है?", qEn: "Which one is a banana?",
+            opts: [O("orange","संतरा","Orange"), O("grapes","अंगूर","Grapes"), O("apple","सेब","Apple"), O("banana","केला","Banana")], a: 3,
+            hintHi: "यह पीला और लंबा होता है, बंदर को बहुत पसंद है!", hintEn: "It is yellow and long — monkeys love it!" },
+          { pic: null, qHi: "3 के बाद कौन सी संख्या आती है?", qEn: "What number comes after 3?",
+            opts: [O(null,"दो","Two","2"), O(null,"पाँच","Five","5"), O(null,"चार","Four","4"), O(null,"एक","One","1")], a: 2,
+            hintHi: "गिनो — 1, 2, 3, … आगे क्या?", hintEn: "Count: 1, 2, 3, … what is next?" },
+          { pic: "cat", qHi: "कौन सा जानवर “म्याऊँ-म्याऊँ” बोलता है?", qEn: "Which animal says “Meow”?",
+            opts: [O("frog","मेंढक","Frog"), O("cat","बिल्ली","Cat"), O("duck","बतख","Duck"), O("goat","बकरी","Goat")], a: 1,
+            hintHi: "यह छोटा जानवर चूहे पकड़ता है!", hintEn: "This small animal catches mice!" },
+          { pic: "sun", qHi: "सूरज का रंग कौन सा है?", qEn: "What colour is the sun?",
+            opts: [O("sw_yellow","पीला","Yellow"), O("sw_green","हरा","Green"), O("sw_blue","नीला","Blue"), O("sw_red","लाल","Red")], a: 0,
+            hintHi: "ऊपर मुस्कुराता सूरज देखो!", hintEn: "Look at the smiling sun in the picture!" },
+          { pic: null, qHi: "गोला (Circle) कौन सा है?", qEn: "Which one is a circle?",
+            opts: [O("triangle","त्रिकोण","Triangle"), O("rectangle","आयत","Rectangle"), O("heart","दिल","Heart"), O("circle","गोला","Circle")], a: 3,
+            hintHi: "यह बिल्कुल गोल होता है, जैसे गेंद!", hintEn: "It is perfectly round, like a ball!" }
+        ]},
+        { nameHi: "राउंड 2 • मीडियम", nameEn: "Round 2 • Medium", questions: [
+          { pic: "apple", qHi: "“सेब” को English में क्या कहते हैं?", qEn: "What is “सेब” called in English?",
+            opts: [O("banana","Banana","केला"), O("apple","Apple","सेब"), O("orange","Orange","संतरा"), O("grapes","Grapes","अंगूर")], a: 1,
+            hintHi: "यह लाल फल है — A से शुरू होता है!", hintEn: "This red fruit starts with A!" },
+          { pic: null, qHi: "हाथी कौन सा है?", qEn: "Which one is the elephant?",
+            opts: [O("monkey","बंदर","Monkey"), O("lion","शेर","Lion"), O("elephant","हाथी","Elephant"), O("dog","कुत्ता","Dog")], a: 2,
+            hintHi: "सबसे बड़ा जानवर, लंबी सूंड वाला!", hintEn: "The biggest animal with a long trunk!" },
+          { pic: null, qHi: "5 + 2 = कितना होता है?", qEn: "What is 5 + 2?",
+            opts: [O(null,"छह","Six","6"), O(null,"आठ","Eight","8"), O(null,"सात","Seven","7"), O(null,"नौ","Nine","9")], a: 2,
+            hintHi: "उंगलियों पर गिनो — 5 के बाद 2 और!", hintEn: "Count on your fingers — 2 more after 5!" },
+          { pic: "mango", qHi: "“आम” को English में क्या कहते हैं?", qEn: "What is “आम” called in English?",
+            opts: [O("mango","Mango","आम"), O("apple","Apple","सेब"), O("banana","Banana","केला"), O("orange","Orange","संतरा")], a: 0,
+            hintHi: "फलों का राजा! गर्मी में खाते हैं।", hintEn: "The king of fruits, eaten in summer!" },
+          { pic: null, qHi: "तारा (Star) आकार कौन सा है?", qEn: "Which one is a star shape?",
+            opts: [O("heart","दिल","Heart"), O("star","तारा","Star"), O("circle","गोला","Circle"), O("square","चौकोर","Square")], a: 1,
+            hintHi: "रात को आसमान में चमकता है!", hintEn: "It twinkles in the night sky!" },
+          { pic: "goat", qHi: "कौन सा जानवर “में-में” बोलता है?", qEn: "Which animal says “Maa-Maa” (bleats)?",
+            opts: [O("cow","गाय","Cow"), O("fish","मछली","Fish"), O("goat","बकरी","Goat"), O("cat","बिल्ली","Cat")], a: 2,
+            hintHi: "इसकी छोटी सी दाढ़ी होती है!", hintEn: "It has a tiny beard!" },
+          { pic: "water", qHi: "“पानी” को English में क्या कहते हैं?", qEn: "What is “पानी” called in English?",
+            opts: [O("milk","Milk","दूध"), O("book","Book","किताब"), O("sun","Sun","सूरज"), O("water","Water","पानी")], a: 3,
+            hintHi: "हम इसे रोज़ पीते हैं, नीली बूँद देखो!", hintEn: "We drink it every day — see the blue drop!" },
+          { pic: null, qHi: "एक सप्ताह में कितने दिन होते हैं?", qEn: "How many days are there in a week?",
+            opts: [O(null,"पाँच","Five","5"), O(null,"सात","Seven","7"), O(null,"दस","Ten","10"), O(null,"तीन","Three","3")], a: 1,
+            hintHi: "सोमवार से रविवार तक गिनो!", hintEn: "Count Monday to Sunday!" }
+        ]},
+        { nameHi: "राउंड 3 • चैंपियन", nameEn: "Round 3 • Champion", questions: [
+          { pic: "flag", qHi: "भारत की राजधानी कौन सी है?", qEn: "What is the capital of India?",
+            opts: [O(null,"मुंबई","Mumbai"), O(null,"कोलकाता","Kolkata"), O(null,"नई दिल्ली","New Delhi"), O(null,"चेन्नई","Chennai")], a: 2,
+            hintHi: "यहाँ इंडिया गेट और संसद भवन है!", hintEn: "India Gate and Parliament are here!" },
+          { pic: null, qHi: "10 − 4 = कितना होता है?", qEn: "What is 10 − 4?",
+            opts: [O(null,"पाँच","Five","5"), O(null,"छह","Six","6"), O(null,"सात","Seven","7"), O(null,"चार","Four","4")], a: 1,
+            hintHi: "10 में से 4 गए तो कितने बचे? उंगलियों पर गिनो!", hintEn: "Take 4 away from 10 — count on your fingers!" },
+          { pic: "book", qHi: "“किताब” को English में क्या कहते हैं?", qEn: "What is “किताब” called in English?",
+            opts: [O("book","Book","किताब"), O("water","Water","पानी"), O("sun","Sun","सूरज"), O("milk","Milk","दूध")], a: 0,
+            hintHi: "हम इसमें पढ़ते हैं — B से शुरू होता है!", hintEn: "We read it — it starts with B!" },
+          { pic: null, qHi: "ज़मीन पर रहने वाला सबसे बड़ा जानवर कौन सा है?", qEn: "Which is the biggest land animal?",
+            opts: [O("lion","शेर","Lion"), O("monkey","बंदर","Monkey"), O("cow","गाय","Cow"), O("elephant","हाथी","Elephant")], a: 3,
+            hintHi: "इसके बड़े-बड़े कान और लंबी सूंड है!", hintEn: "It has huge ears and a long trunk!" },
+          { pic: "rainbow", qHi: "इंद्रधनुष में कितने रंग होते हैं?", qEn: "How many colours are there in a rainbow?",
+            opts: [O(null,"पाँच","Five","5"), O(null,"सात","Seven","7"), O(null,"तीन","Three","3"), O(null,"नौ","Nine","9")], a: 1,
+            hintHi: "बारिश के बाद आसमान में गिनकर देखो — सात!", hintEn: "Count them in the sky after rain!" },
+          { pic: "flag", qHi: "हमारे तिरंगे में सबसे ऊपर कौन सा रंग है?", qEn: "Which colour is at the top of our Tricolour flag?",
+            opts: [O("sw_green","हरा","Green"), O("sw_blue","नीला","Blue"), O("sw_orange","केसरिया","Saffron"), O("sw_red","लाल","Red")], a: 2,
+            hintHi: "ऊपर झंडे की तस्वीर ध्यान से देखो!", hintEn: "Look carefully at the flag picture above!" },
+          { pic: null, qHi: "2, 4, 6, … आगे कौन सी संख्या आएगी?", qEn: "2, 4, 6, … which number comes next?",
+            opts: [O(null,"सात","Seven","7"), O(null,"नौ","Nine","9"), O(null,"आठ","Eight","8"), O(null,"दस","Ten","10")], a: 2,
+            hintHi: "हर बार 2 बढ़ रहा है — 6 के बाद 2 और जोड़ो!", hintEn: "It grows by 2 each time — add 2 to 6!" },
+          { pic: "sun", qHi: "“सूरज” को English में क्या कहते हैं?", qEn: "What is “सूरज” called in English?",
+            opts: [O("moon","Moon","चाँद"), O("star","Star","तारा"), O("sun","Sun","सूरज"), O("rainbow","Rainbow","इंद्रधनुष")], a: 2,
+            hintHi: "दिन में चमकता है, S से शुरू होता है!", hintEn: "It shines in the day and starts with S!" }
+        ]}
+      ];
+
+      var PRAISE = [
+        ["शाबाश!", "Great job!"], ["बहुत बढ़िया!", "Very good!"], ["वाह! सही जवाब!", "Wow, correct!"],
+        ["तुम तो स्टार हो!", "You are a star!"], ["बिल्कुल सही!", "Absolutely right!"], ["कमाल कर दिया!", "Amazing!"]
+      ];
+      var STAR_SVG = '<svg class="star-ico" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 6 L63 36 L95 38 L70 59 L78 91 L50 73 L22 91 L30 59 L5 38 L37 36 Z" fill="#ffb703" stroke="#d96a00" stroke-width="4" stroke-linejoin="round"/></svg>';
+
+      /* ============ Sound (tiny WebAudio chimes) ============ */
+      var audioCtx = null;
+      function beep(freq, start, dur, type) {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+          o.type = type || "sine"; o.frequency.value = freq;
+          g.gain.setValueAtTime(0.0001, audioCtx.currentTime + start);
+          g.gain.exponentialRampToValueAtTime(0.18, audioCtx.currentTime + start + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + start + dur);
+          o.connect(g); g.connect(audioCtx.destination);
+          o.start(audioCtx.currentTime + start); o.stop(audioCtx.currentTime + start + dur + 0.05);
+        } catch (e) { /* sound is a bonus; game works silently */ }
+      }
+      function soundGood() { beep(523, 0, .16); beep(659, .1, .16); beep(784, .2, .26); }
+      function soundSoft() { beep(330, 0, .18, "triangle"); beep(262, .14, .22, "triangle"); }
+      function soundWin() { beep(523, 0, .18); beep(659, .14, .18); beep(784, .28, .18); beep(1047, .42, .4); }
+
+      /* ============ Game state ============ */
+      var state = { round: 0, idx: 0, stars: 0, order: [], triedWrong: false, locked: false };
+      var best = [null, null, null]; /* best stars per round, this session only */
+
+      function $(id) { return document.getElementById(id); }
+      function show(id) {
+        var screens = document.querySelectorAll(".screen");
+        for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
+        $(id).classList.add("active");
+        window.scrollTo(0, 0);
+      }
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+        return a;
+      }
+
+      function refreshBest() {
+        for (var i = 0; i < 3; i++) {
+          $("best-" + i).textContent = best[i] === null ? "" : "⭐ " + best[i] + "/8";
+        }
+      }
+
+      function startRound(r) {
+        state.round = r; state.idx = 0; state.stars = 0;
+        state.order = shuffle(ROUNDS[r].questions.map(function (_, i) { return i; }));
+        $("hud-round").textContent = ROUNDS[r].nameHi;
+        show("screen-quiz");
+        renderQuestion();
+      }
+
+      function currentQ() { return ROUNDS[state.round].questions[state.order[state.idx]]; }
+
+      function renderQuestion() {
+        var q = currentQ(), total = ROUNDS[state.round].questions.length;
+        state.triedWrong = false; state.locked = false;
+        $("hud-count").textContent = "सवाल " + (state.idx + 1) + " / " + total;
+        $("hud-stars").textContent = state.stars;
+        $("progress-bar").style.width = (state.idx / total * 100) + "%";
+        $("q-pic").innerHTML = q.pic ? P[q.pic] : "";
+        $("q-pic").style.display = q.pic ? "block" : "none";
+        $("q-hi").textContent = q.qHi;
+        $("q-en").textContent = q.qEn;
+        $("feedback").innerHTML = "";
+        $("next-btn").classList.remove("show");
+        $("next-btn").textContent = state.idx === total - 1 ? "नतीजा देखो 🏆" : "अगला सवाल →";
+
+        var box = $("options"); box.innerHTML = "";
+        var order = shuffle(q.opts.map(function (_, i) { return i; }));
+        order.forEach(function (oi) {
+          var opt = q.opts[oi];
+          var b = document.createElement("button");
+          b.className = "opt"; b.type = "button";
+          var inner = "";
+          if (opt.pic) inner += '<span class="opt-pic">' + P[opt.pic] + "</span>";
+          else if (opt.num) inner += '<span class="opt-num">' + opt.num + "</span>";
+          inner += '<span class="opt-hi">' + opt.hi + '</span><span class="opt-en">' + opt.en + "</span>";
+          b.innerHTML = inner;
+          b.addEventListener("click", function () { answer(b, oi === q.a); });
+          box.appendChild(b);
+        });
+      }
+
+      function answer(btn, isRight) {
+        if (state.locked) return;
+        var q = currentQ();
+        if (isRight) {
+          state.locked = true;
+          btn.classList.add("correct");
+          var opts = $("options").children;
+          for (var i = 0; i < opts.length; i++) if (opts[i] !== btn) opts[i].classList.add("dim");
+          if (!state.triedWrong) { state.stars++; $("hud-stars").textContent = state.stars; }
+          var p = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+          $("feedback").innerHTML = '<span class="praise">' + (state.triedWrong ? "सही! कोशिश करने पर मिला!" : p[0] + " ⭐") + "<br><small>" + p[1] + (state.triedWrong ? " — you kept trying!" : "") + "</small></span>";
+          $("next-btn").classList.add("show");
+          soundGood(); starBurst();
+        } else {
+          state.triedWrong = true;
+          btn.classList.add("wrong"); btn.disabled = true; btn.classList.add("dim");
+          $("feedback").innerHTML = '<span class="hint">कोई बात नहीं! फिर कोशिश करो 💡<br><b>हिंट:</b> ' + q.hintHi + "<br><small>Hint: " + q.hintEn + "</small></span>";
+          soundSoft();
+        }
+      }
+
+      function nextQuestion() {
+        var total = ROUNDS[state.round].questions.length;
+        if (state.idx < total - 1) { state.idx++; renderQuestion(); }
+        else showResult();
+      }
+
+      function showResult() {
+        var total = ROUNDS[state.round].questions.length, s = state.stars;
+        if (best[state.round] === null || s > best[state.round]) best[state.round] = s;
+        refreshBest();
+        $("progress-bar").style.width = "100%";
+        var row = $("star-row"); row.innerHTML = "";
+        for (var i = 0; i < total; i++) {
+          var d = document.createElement("span");
+          d.innerHTML = STAR_SVG;
+          if (i >= s) d.className = "star-off";
+          row.appendChild(d);
+        }
+        var title, sub;
+        if (s === total) { title = "वाह! तुम सुपर चैंपियन हो!"; sub = "Perfect score — every answer right!"; }
+        else if (s >= total - 2) { title = "बहुत बढ़िया, स्टार बच्चा!"; sub = "Great playing — almost perfect!"; }
+        else if (s >= total / 2) { title = "अच्छा खेले! ऐसे ही आगे बढ़ो!"; sub = "Good game — keep going!"; }
+        else { title = "खेल पूरा हुआ — कोशिश ही जीत है!"; sub = "You finished! Trying is winning — play again to earn more stars."; }
+        $("result-title").textContent = title;
+        $("result-sub").textContent = sub;
+        $("score-line").textContent = "तुम्हारा स्कोर: " + s + " / " + total + " तारे ⭐  •  Your score: " + s + " of " + total + " stars";
+        $("next-round-btn").style.display = state.round < 2 ? "" : "none";
+        if (state.round < 2) $("next-round-btn").textContent = "अगला राउंड खेलो → " + ROUNDS[state.round + 1].nameHi;
+        show("screen-result");
+        soundWin(); starBurst();
+      }
+
+      function starBurst() {
+        if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var burst = $("burst"), pieces = ["⭐", "🌟", "✨", "🎉"];
+        for (var i = 0; i < 14; i++) {
+          var s = document.createElement("span");
+          s.textContent = pieces[Math.floor(Math.random() * pieces.length)];
+          s.style.left = (8 + Math.random() * 84) + "%";
+          s.style.top = "-30px";
+          s.style.animationDelay = (Math.random() * 0.25) + "s";
+          burst.appendChild(s);
+          (function (el) { setTimeout(function () { el.remove(); }, 1600); })(s);
+        }
+      }
+
+      /* ============ Wiring ============ */
+      var roundBtns = document.querySelectorAll(".round-btn");
+      for (var i = 0; i < roundBtns.length; i++) {
+        roundBtns[i].addEventListener("click", function () { startRound(parseInt(this.getAttribute("data-round"), 10)); });
+      }
+      $("next-btn").addEventListener("click", nextQuestion);
+      $("quit-btn").addEventListener("click", function () { show("screen-home"); });
+      $("again-btn").addEventListener("click", function () { startRound(state.round); });
+      $("home-btn").addEventListener("click", function () { show("screen-home"); });
+      $("next-round-btn").addEventListener("click", function () { startRound(state.round + 1); });
+      refreshBest();
+    </script>
+  <div style="text-align:center;padding:14px 10px;background:#fff3e0;border-top:2px solid #ff9800;font-family:sans-serif;font-size:15px;">🎁 <a href="https://t.me/GoodMorningKidsBot" target="_blank" rel="noopener" style="color:#e65100;font-weight:700;">Good Morning Kids Printable Pack (20 pages) — sirf ₹199, yahan se lo!</a></div>
+<!-- Adsterra ads (GitHub Pages site 6231775) -->
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/f2aab14137246b166ffab0c2f48eb225"></script>
+<div id="container-f2aab14137246b166ffab0c2f48eb225"></div>
+<script data-cfasync="false" src="https://bauval.org/14/b26c99f8ab4002c619dc2e982f8e61aa"></script>
+</body>
+</html>
