@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>याददाश्त का खेल — Kids Memory Match Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #fff6e9;
+        --bg-band: #ffdfae;
+        --surface: #ffffff;
+        --ink: #40260f;
+        --ink-soft: #7a5a36;
+        --saffron: #f5820b;
+        --saffron-deep: #d96a00;
+        --saffron-soft: #ffe3bd;
+        --green: #2e9e5b;
+        --line: #f3d9b0;
+        --card-back-a: #ff9d2e;
+        --card-back-b: #f56b0b;
+        --shadow: 0 4px 14px rgba(160, 90, 10, 0.18);
+        --star-off: #e8cfa5;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          color-scheme: dark;
+          --bg: #241708;
+          --bg-band: #3a2408;
+          --surface: #33200f;
+          --ink: #ffeeda;
+          --ink-soft: #d9b98c;
+          --saffron: #ffa53a;
+          --saffron-deep: #ff9435;
+          --saffron-soft: #4a2f10;
+          --green: #4cc47c;
+          --line: #57390f;
+          --card-back-a: #e07f14;
+          --card-back-b: #c25e06;
+          --shadow: 0 4px 14px rgba(0, 0, 0, 0.45);
+          --star-off: #6b4d22;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Baloo 2", "Segoe UI", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+      }
+      main {
+        max-width: 660px;
+        margin: 0 auto;
+        padding: 18px 14px 30px;
+      }
+
+      /* ---------- Header ---------- */
+      header { text-align: center; margin-bottom: 6px; }
+      .sun {
+        width: 54px; height: 54px; margin: 0 auto 4px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 50% 42%, #ffd23e 0 55%, #ffb52e 56% 100%);
+        box-shadow: 0 0 0 7px var(--saffron-soft), var(--shadow);
+        display: flex; align-items: center; justify-content: center;
+        font-size: 28px;
+      }
+      h1 { font-size: clamp(1.7rem, 6vw, 2.4rem); font-weight: 800; margin: 4px 0 0; line-height: 1.15; }
+      .subtitle { color: var(--ink-soft); font-size: clamp(0.95rem, 3.6vw, 1.08rem); font-weight: 600; margin: 2px 0 0; }
+
+      /* ---------- Pickers ---------- */
+      .picker { margin-top: 16px; }
+      .picker-label { font-weight: 800; font-size: 1.02rem; margin: 0 0 8px; }
+      .picker-label small { color: var(--ink-soft); font-weight: 600; }
+      .chips { display: flex; flex-wrap: wrap; gap: 9px; }
+      .chip {
+        font: inherit; font-weight: 700; font-size: 1rem;
+        min-height: 48px; padding: 9px 16px;
+        border-radius: 999px; border: 2.5px solid var(--line);
+        background: var(--surface); color: var(--ink);
+        cursor: pointer; box-shadow: var(--shadow);
+        display: inline-flex; align-items: center; gap: 8px;
+        transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      }
+      .chip .pic { font-size: 1.3rem; line-height: 1; }
+      .chip small { color: var(--ink-soft); font-weight: 600; font-size: 0.82rem; }
+      .chip.selected { background: var(--saffron); border-color: var(--saffron-deep); color: #fff; }
+      .chip.selected small { color: #ffe9cf; }
+      .chip:active { transform: scale(0.96); }
+      .chip:focus-visible, .btn:focus-visible, .card:focus-visible { outline: 3px solid var(--saffron); outline-offset: 2px; }
+
+      /* ---------- Stats bar ---------- */
+      .stats {
+        margin-top: 18px;
+        display: flex; flex-wrap: wrap; gap: 8px;
+      }
+      .stat {
+        flex: 1 1 100px;
+        background: var(--surface); border: 2px solid var(--line); border-radius: 16px;
+        padding: 7px 10px; text-align: center; box-shadow: var(--shadow);
+      }
+      .stat .num { font-size: 1.3rem; font-weight: 800; line-height: 1.1; }
+      .stat .lab { font-size: 0.8rem; font-weight: 700; color: var(--ink-soft); }
+      .stat .lab small { font-weight: 600; }
+
+      /* ---------- Message ---------- */
+      .message {
+        margin: 14px 0 4px; text-align: center;
+        font-size: clamp(1.08rem, 4.4vw, 1.3rem); font-weight: 800;
+        color: var(--saffron-deep); min-height: 1.6em;
+      }
+      @media (prefers-color-scheme: dark) { .message { color: var(--saffron); } }
+      .message small { display: block; font-size: 0.78em; color: var(--ink-soft); font-weight: 600; }
+
+      /* ---------- Board ---------- */
+      .board { display: grid; gap: 10px; margin-top: 8px; }
+      .board.c6  { grid-template-columns: repeat(3, 1fr); }
+      .board.c12 { grid-template-columns: repeat(3, 1fr); }
+      .board.c18 { grid-template-columns: repeat(3, 1fr); }
+      @media (min-width: 540px) {
+        .board.c12 { grid-template-columns: repeat(4, 1fr); }
+        .board.c18 { grid-template-columns: repeat(6, 1fr); }
+        .board { gap: 12px; }
+      }
+
+      .card {
+        font: inherit;
+        border: 0; padding: 0; margin: 0;
+        background: none; cursor: pointer;
+        aspect-ratio: 4 / 5;
+        perspective: 700px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .card-inner {
+        display: block;
+        position: relative; width: 100%; height: 100%;
+        transform-style: preserve-3d;
+        transition: transform 0.45s cubic-bezier(0.34, 1.3, 0.5, 1);
+      }
+      .card.flipped .card-inner { transform: rotateY(180deg); }
+      .face {
+        position: absolute; inset: 0;
+        border-radius: 18px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        backface-visibility: hidden; -webkit-backface-visibility: hidden;
+        overflow: hidden;
+      }
+      .face.back {
+        background:
+          radial-gradient(circle at 22% 26%, rgba(255,255,255,0.35) 0 7px, transparent 8px),
+          radial-gradient(circle at 78% 70%, rgba(255,255,255,0.28) 0 6px, transparent 7px),
+          radial-gradient(circle at 70% 20%, rgba(255,255,255,0.22) 0 5px, transparent 6px),
+          linear-gradient(150deg, var(--card-back-a), var(--card-back-b));
+        border: 3px solid rgba(255, 255, 255, 0.55);
+        box-shadow: var(--shadow);
+        color: #fff;
+        font-size: clamp(1.9rem, 9vw, 3rem); font-weight: 800;
+        text-shadow: 0 2px 0 rgba(0,0,0,0.18);
+      }
+      .face.front {
+        transform: rotateY(180deg);
+        background: var(--tint, #fff);
+        border: 3px solid var(--line);
+        box-shadow: var(--shadow);
+        padding: 6px 4px;
+        gap: 2px;
+      }
+      @media (prefers-color-scheme: dark) {
+        .face.front { background: var(--tint-dark, #3a2712); }
+      }
+      .face.front .pic { font-size: clamp(2rem, 11vw, 3.4rem); line-height: 1.05; }
+      .board.c18 .face.front .pic { font-size: clamp(1.6rem, 8vw, 2.6rem); }
+      .face.front .pic.letter { font-weight: 800; color: var(--saffron-deep); font-size: clamp(2.2rem, 12vw, 3.8rem); }
+      @media (prefers-color-scheme: dark) { .face.front .pic.letter { color: var(--saffron); } }
+      .face.front .lbl { font-weight: 800; font-size: clamp(0.82rem, 3.6vw, 1.02rem); line-height: 1.15; text-align: center; }
+      .face.front .lbl small { display: block; font-weight: 600; font-size: 0.78em; color: var(--ink-soft); }
+      .card.matched { cursor: default; }
+      .card.matched .face.front { border-color: var(--green); box-shadow: 0 0 0 3px var(--green), var(--shadow); }
+      .card.matched .card-inner { animation: pop 0.45s ease; }
+      @keyframes pop {
+        0% { transform: rotateY(180deg) scale(1); }
+        45% { transform: rotateY(180deg) scale(1.13); }
+        100% { transform: rotateY(180deg) scale(1); }
+      }
+
+      /* ---------- Buttons row ---------- */
+      .actions { display: flex; flex-wrap: wrap; gap: 10px; justify-content: center; margin-top: 18px; }
+      .btn {
+        font: inherit; font-weight: 800; font-size: 1.02rem;
+        min-height: 50px; padding: 10px 22px;
+        border-radius: 999px; border: 2.5px solid var(--saffron-deep);
+        background: var(--saffron); color: #fff; cursor: pointer;
+        box-shadow: var(--shadow);
+        display: inline-flex; align-items: center; gap: 8px;
+      }
+      .btn.ghost { background: var(--surface); color: var(--ink); border-color: var(--line); }
+      .btn:active { transform: scale(0.96); }
+
+      /* ---------- Win panel ---------- */
+      .win {
+        margin-top: 20px;
+        background: var(--surface);
+        border: 3px solid var(--saffron);
+        border-radius: 24px;
+        padding: 22px 18px;
+        text-align: center;
+        box-shadow: var(--shadow);
+      }
+      .win[hidden] { display: none; }
+      .win h2 { margin: 0 0 2px; font-size: clamp(1.5rem, 6vw, 2rem); font-weight: 800; }
+      .win .win-sub { color: var(--ink-soft); font-weight: 600; margin: 0 0 8px; }
+      .win-stars { font-size: clamp(2.6rem, 12vw, 3.6rem); letter-spacing: 6px; line-height: 1.1; }
+      .win-stars .on { color: #ffb400; text-shadow: 0 2px 0 rgba(180, 110, 0, 0.35); display: inline-block; animation: starIn 0.5s ease both; }
+      .win-stars .on:nth-child(2) { animation-delay: 0.18s; }
+      .win-stars .on:nth-child(3) { animation-delay: 0.36s; }
+      .win-stars .off { color: var(--star-off); }
+      @keyframes starIn { from { transform: scale(0) rotate(-40deg); opacity: 0; } to { transform: scale(1) rotate(0); opacity: 1; } }
+      .win-stats { font-weight: 700; margin: 8px 0 2px; }
+      .win .actions { margin-top: 14px; }
+
+      /* ---------- Confetti ---------- */
+      .confetti { position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 50; }
+      .confetti i {
+        position: absolute; top: -16px; display: block;
+        border-radius: 3px;
+      }
+
+      footer {
+        margin-top: 30px; text-align: center;
+        color: var(--ink-soft); font-weight: 600; font-size: 0.95rem;
+      }
+      footer .by { color: var(--ink); font-weight: 800; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .card-inner { transition: none; }
+        .card.matched .card-inner, .win-stars .on { animation: none; }
+        .chip, .btn { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <header>
+        <div class="sun" aria-hidden="true">🌞</div>
+        <h1>याददाश्त का खेल</h1>
+        <p class="subtitle">Memory Match Game — कार्ड पलटो, जोड़ी मिलाओ, सितारे जीतो!</p>
+      </header>
+
+      <section class="picker" aria-label="खेल का विषय चुनो">
+        <p class="picker-label">क्या मिलाना है? <small>Pick a theme</small></p>
+        <div class="chips" id="themeChips">
+          <button type="button" class="chip selected" data-theme="animals"><span class="pic" aria-hidden="true">🦁</span>जानवर <small>Animals</small></button>
+          <button type="button" class="chip" data-theme="fruits"><span class="pic" aria-hidden="true">🍎</span>फल <small>Fruits</small></button>
+          <button type="button" class="chip" data-theme="letters"><span class="pic" aria-hidden="true">अ</span>हिंदी अक्षर <small>Hindi Letters</small></button>
+        </div>
+      </section>
+
+      <section class="picker" aria-label="स्तर चुनो">
+        <p class="picker-label">स्तर चुनो <small>Choose level</small></p>
+        <div class="chips" id="levelChips">
+          <button type="button" class="chip selected" data-level="easy">⭐ आसान <small>Easy · 6 कार्ड</small></button>
+          <button type="button" class="chip" data-level="medium">⭐⭐ मध्यम <small>Medium · 12 कार्ड</small></button>
+          <button type="button" class="chip" data-level="hard">⭐⭐⭐ कठिन <small>Hard · 18 कार्ड</small></button>
+        </div>
+      </section>
+
+      <section class="stats" aria-label="खेल की जानकारी">
+        <div class="stat"><div class="num" id="statPairs">0/3</div><div class="lab">जोड़ी <small>Pairs</small></div></div>
+        <div class="stat"><div class="num" id="statMoves">0</div><div class="lab">चालें <small>Moves</small></div></div>
+        <div class="stat"><div class="num" id="statStars">★ 0</div><div class="lab">मेरे सितारे <small>My Stars</small></div></div>
+      </section>
+
+      <p class="message" id="message" aria-live="polite">कोई कार्ड दबाओ!<small>Tap a card and find its pair!</small></p>
+
+      <div class="board c6" id="board" role="group" aria-label="खेल के कार्ड"></div>
+
+      <div class="actions">
+        <button type="button" class="btn" id="newGameBtn">🔀 नया खेल <small style="font-weight:600">New Game</small></button>
+        <button type="button" class="btn ghost" id="soundBtn" aria-pressed="true">🔊 आवाज़ चालू <small style="font-weight:600">Sound On</small></button>
+      </div>
+
+      <section class="win" id="winPanel" hidden>
+        <h2>🎉 तुम जीत गए!</h2>
+        <p class="win-sub">You did it! All pairs matched!</p>
+        <div class="win-stars" id="winStars" aria-label="जीते हुए सितारे"></div>
+        <p class="win-stats" id="winStats"></p>
+        <div class="actions">
+          <button type="button" class="btn" id="againBtn">▶️ फिर से खेलो <small style="font-weight:600">Play Again</small></button>
+          <button type="button" class="btn ghost" id="nextBtn">⏭️ अगला स्तर <small style="font-weight:600">Next Level</small></button>
+        </div>
+      </section>
+
+      <footer>
+        <p>बच्चों के लिए प्यार से बनाया गया ❤️ <span class="by">By Mahesh Kumar</span> · Good Morning Kids</p>
+      </footer>
+    </main>
+
+    <div class="confetti" id="confetti" aria-hidden="true"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        /* ---------------- Data ---------------- */
+        var THEMES = {
+          animals: [
+            { pic: "🦁", hi: "शेर", en: "Lion", tint: "#fff1cf", tintDark: "#4a3410" },
+            { pic: "🐘", hi: "हाथी", en: "Elephant", tint: "#e3ecff", tintDark: "#26354f" },
+            { pic: "🐒", hi: "बंदर", en: "Monkey", tint: "#ffe4d1", tintDark: "#4d2f16" },
+            { pic: "🐰", hi: "खरगोश", en: "Rabbit", tint: "#ffe3f0", tintDark: "#4d2436" },
+            { pic: "🐶", hi: "कुत्ता", en: "Dog", tint: "#ffedd6", tintDark: "#4a3013" },
+            { pic: "🐱", hi: "बिल्ली", en: "Cat", tint: "#e8f7e0", tintDark: "#2c4423" },
+            { pic: "🐮", hi: "गाय", en: "Cow", tint: "#f3e8ff", tintDark: "#38264d" },
+            { pic: "🦋", hi: "तितली", en: "Butterfly", tint: "#e0f4ff", tintDark: "#1f3d4d" },
+            { pic: "🐸", hi: "मेंढक", en: "Frog", tint: "#dff7da", tintDark: "#274a22" },
+            { pic: "🐢", hi: "कछुआ", en: "Tortoise", tint: "#e6f2d8", tintDark: "#33451f" },
+            { pic: "🦉", hi: "उल्लू", en: "Owl", tint: "#ece4ff", tintDark: "#332a52" },
+            { pic: "🐥", hi: "चूज़ा", en: "Chick", tint: "#fff6bf", tintDark: "#4d4210" }
+          ],
+          fruits: [
+            { pic: "🍎", hi: "सेब", en: "Apple", tint: "#ffe1e1", tintDark: "#4d2020" },
+            { pic: "🍌", hi: "केला", en: "Banana", tint: "#fff6bf", tintDark: "#4d4210" },
+            { pic: "🍇", hi: "अंगूर", en: "Grapes", tint: "#f0e2ff", tintDark: "#3a2650" },
+            { pic: "🍊", hi: "संतरा", en: "Orange", tint: "#ffe8cc", tintDark: "#4d3312" },
+            { pic: "🥭", hi: "आम", en: "Mango", tint: "#fff0c2", tintDark: "#4d3d0e" },
+            { pic: "🍓", hi: "स्ट्रॉबेरी", en: "Strawberry", tint: "#ffe0ea", tintDark: "#4d2233" },
+            { pic: "🍉", hi: "तरबूज", en: "Watermelon", tint: "#ffe3e3", tintDark: "#45262b" },
+            { pic: "🍍", hi: "अनानास", en: "Pineapple", tint: "#fdf3c9", tintDark: "#4a3f14" },
+            { pic: "🍐", hi: "नाशपाती", en: "Pear", tint: "#eaf6d8", tintDark: "#35481e" },
+            { pic: "🍒", hi: "चेरी", en: "Cherry", tint: "#ffe0e6", tintDark: "#4d1f2a" },
+            { pic: "🥝", hi: "कीवी", en: "Kiwi", tint: "#e8f5cf", tintDark: "#37471d" },
+            { pic: "🍑", hi: "आड़ू", en: "Peach", tint: "#ffe9d6", tintDark: "#4d2f18" }
+          ],
+          letters: [
+            { pic: "अ", word: "अनार", wordPic: "🍎", en: "A se Anar", tint: "#ffe1e1", tintDark: "#4d2020" },
+            { pic: "आ", word: "आम", wordPic: "🥭", en: "Aa se Aam", tint: "#fff0c2", tintDark: "#4d3d0e" },
+            { pic: "क", word: "कबूतर", wordPic: "🕊️", en: "Ka se Kabootar", tint: "#e3ecff", tintDark: "#26354f" },
+            { pic: "ख", word: "खरगोश", wordPic: "🐰", en: "Kha se Khargosh", tint: "#ffe3f0", tintDark: "#4d2436" },
+            { pic: "ग", word: "गाय", wordPic: "🐮", en: "Ga se Gaay", tint: "#f3e8ff", tintDark: "#38264d" },
+            { pic: "च", word: "चूहा", wordPic: "🐭", en: "Cha se Chooha", tint: "#e8f7e0", tintDark: "#2c4423" },
+            { pic: "छ", word: "छतरी", wordPic: "☂️", en: "Chha se Chhatri", tint: "#e0f4ff", tintDark: "#1f3d4d" },
+            { pic: "ज", word: "जहाज़", wordPic: "🚢", en: "Ja se Jahaaz", tint: "#dff1ff", tintDark: "#20404d" },
+            { pic: "ट", word: "टमाटर", wordPic: "🍅", en: "Ta se Tamatar", tint: "#ffe4d1", tintDark: "#4d2f16" },
+            { pic: "त", word: "तरबूज", wordPic: "🍉", en: "Ta se Tarbooj", tint: "#ffe3e3", tintDark: "#45262b" },
+            { pic: "द", word: "दूध", wordPic: "🥛", en: "Da se Doodh", tint: "#eef6ff", tintDark: "#2a3c4d" },
+            { pic: "न", word: "नाव", wordPic: "⛵", en: "Na se Naav", tint: "#e0f7f4", tintDark: "#1f4540" },
+            { pic: "प", word: "पतंग", wordPic: "🪁", en: "Pa se Patang", tint: "#fff3d6", tintDark: "#4d3a12" },
+            { pic: "ब", word: "बंदर", wordPic: "🐒", en: "Ba se Bandar", tint: "#ffe9d9", tintDark: "#4a2f18" },
+            { pic: "म", word: "मछली", wordPic: "🐟", en: "Ma se Machhli", tint: "#d9f2ff", tintDark: "#1e4050" },
+            { pic: "र", word: "रेलगाड़ी", wordPic: "🚂", en: "Ra se Railgaadi", tint: "#ece4ff", tintDark: "#332a52" },
+            { pic: "स", word: "सेब", wordPic: "🍎", en: "Sa se Seb", tint: "#ffe8e8", tintDark: "#4a2424" },
+            { pic: "ह", word: "हाथी", wordPic: "🐘", en: "Ha se Haathi", tint: "#e6f2d8", tintDark: "#33451f" }
+          ]
+        };
+
+        var LEVELS = {
+          easy:   { pairs: 3, cls: "c6" },
+          medium: { pairs: 6, cls: "c12" },
+          hard:   { pairs: 9, cls: "c18" }
+        };
+        var LEVEL_ORDER = ["easy", "medium", "hard"];
+
+        var PRAISE = [
+          ["शाबाश!", "Shabash! Well done!"],
+          ["बहुत बढ़िया!", "Bahut badhiya! Very good!"],
+          ["वाह! क्या बात है!", "Wah! Amazing!"],
+          ["सुपर!", "Super!"],
+          ["ज़बरदस्त!", "Zabardast! Fantastic!"],
+          ["कमाल कर दिया!", "Kamaal! You are a star!"]
+        ];
+
+        /* ---------------- State ---------------- */
+        var theme = "animals";
+        var level = "easy";
+        var firstCard = null;
+        var lockBoard = false;
+        var matchedPairs = 0;
+        var totalPairs = 3;
+        var moves = 0;
+        var totalStars = 0;
+        var soundOn = true;
+        var gameOver = false;
+
+        /* ---------------- DOM ---------------- */
+        var board = document.getElementById("board");
+        var messageEl = document.getElementById("message");
+        var statPairs = document.getElementById("statPairs");
+        var statMoves = document.getElementById("statMoves");
+        var statStars = document.getElementById("statStars");
+        var winPanel = document.getElementById("winPanel");
+        var winStars = document.getElementById("winStars");
+        var winStats = document.getElementById("winStats");
+        var nextBtn = document.getElementById("nextBtn");
+        var confettiBox = document.getElementById("confetti");
+        var soundBtn = document.getElementById("soundBtn");
+
+        /* ---------------- Sound (WebAudio) ---------------- */
+        var audioCtx = null;
+        function ac() {
+          if (!audioCtx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return null;
+            audioCtx = new AC();
+          }
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          return audioCtx;
+        }
+        function tone(freq, delay, dur, vol) {
+          if (!soundOn) return;
+          var ctx = ac();
+          if (!ctx) return;
+          var t = ctx.currentTime + delay;
+          var osc = ctx.createOscillator();
+          var gain = ctx.createGain();
+          osc.type = "sine";
+          osc.frequency.setValueAtTime(freq, t);
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.exponentialRampToValueAtTime(vol, t + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+          osc.connect(gain); gain.connect(ctx.destination);
+          osc.start(t); osc.stop(t + dur + 0.05);
+        }
+        function playFlip()  { tone(540, 0, 0.09, 0.10); }
+        function playMatch() { tone(523, 0, 0.16, 0.16); tone(659, 0.09, 0.16, 0.16); tone(784, 0.18, 0.26, 0.18); }
+        function playMiss()  { tone(330, 0, 0.14, 0.08); tone(262, 0.13, 0.2, 0.08); }
+        function playWin()   {
+          var notes = [523, 587, 659, 784, 880, 1047];
+          for (var i = 0; i < notes.length; i++) tone(notes[i], i * 0.13, 0.3, 0.16);
+        }
+
+        /* ---------------- Helpers ---------------- */
+        function shuffle(arr) {
+          var a = arr.slice();
+          for (var i = a.length - 1; i > 0; i--) {
+            var j = Math.floor(Math.random() * (i + 1));
+            var tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+          }
+          return a;
+        }
+        function setMessage(hi, en) {
+          messageEl.innerHTML = "";
+          messageEl.appendChild(document.createTextNode(hi));
+          var small = document.createElement("small");
+          small.textContent = en;
+          messageEl.appendChild(small);
+        }
+        function updateStats() {
+          statPairs.textContent = matchedPairs + "/" + totalPairs;
+          statMoves.textContent = moves;
+          statStars.textContent = "★ " + totalStars;
+        }
+        function reduceMotion() {
+          return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        }
+
+        /* ---------------- Game ---------------- */
+        function startGame() {
+          var pool = shuffle(THEMES[theme]).slice(0, LEVELS[level].pairs);
+          totalPairs = pool.length;
+          matchedPairs = 0;
+          moves = 0;
+          firstCard = null;
+          lockBoard = false;
+          gameOver = false;
+          winPanel.hidden = true;
+
+          var deck = shuffle(pool.concat(pool));
+          board.className = "board " + LEVELS[level].cls;
+          board.innerHTML = "";
+
+          deck.forEach(function (item, idx) {
+            var card = document.createElement("button");
+            card.type = "button";
+            card.className = "card";
+            card.dataset.key = theme + "-" + pool.indexOf(item);
+            card.setAttribute("aria-label", "बंद कार्ड " + (idx + 1));
+
+            var inner = document.createElement("span");
+            inner.className = "card-inner";
+
+            var back = document.createElement("span");
+            back.className = "face back";
+            back.setAttribute("aria-hidden", "true");
+            back.textContent = "?";
+
+            var front = document.createElement("span");
+            front.className = "face front";
+            front.style.setProperty("--tint", item.tint);
+            front.style.setProperty("--tint-dark", item.tintDark);
+
+            var pic = document.createElement("span");
+            if (theme === "letters") {
+              pic.className = "pic letter";
+              pic.textContent = item.pic;
+              var lbl = document.createElement("span");
+              lbl.className = "lbl";
+              lbl.textContent = item.wordPic + " " + item.word;
+              var small = document.createElement("small");
+              small.textContent = item.en;
+              lbl.appendChild(small);
+              front.appendChild(pic);
+              front.appendChild(lbl);
+            } else {
+              pic.className = "pic";
+              pic.textContent = item.pic;
+              var lbl2 = document.createElement("span");
+              lbl2.className = "lbl";
+              lbl2.textContent = item.hi;
+              var small2 = document.createElement("small");
+              small2.textContent = item.en;
+              lbl2.appendChild(small2);
+              front.appendChild(pic);
+              front.appendChild(lbl2);
+            }
+
+            inner.appendChild(back);
+            inner.appendChild(front);
+            card.appendChild(inner);
+            card.addEventListener("click", function () { onCardTap(card, item); });
+            board.appendChild(card);
+          });
+
+          setMessage("कोई कार्ड दबाओ!", "Tap a card and find its pair!");
+          updateStats();
+        }
+
+        function onCardTap(card, item) {
+          if (lockBoard || gameOver) return;
+          if (card.classList.contains("flipped") || card.classList.contains("matched")) return;
+          ac();
+          card.classList.add("flipped");
+          card.setAttribute("aria-label", theme === "letters" ? item.pic + " — " + item.word : item.hi + " " + item.en);
+          playFlip();
+
+          if (!firstCard) {
+            firstCard = { el: card, key: card.dataset.key };
+            return;
+          }
+
+          moves++;
+          var first = firstCard;
+          firstCard = null;
+
+          if (first.key === card.dataset.key) {
+            first.el.classList.add("matched");
+            card.classList.add("matched");
+            matchedPairs++;
+            playMatch();
+            var praise = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+            setMessage(praise[0] + " जोड़ी मिल गई!", praise[1]);
+            updateStats();
+            if (matchedPairs === totalPairs) {
+              gameOver = true;
+              setTimeout(finishGame, 650);
+            }
+          } else {
+            lockBoard = true;
+            setMessage("कोई बात नहीं, फिर कोशिश करो!", "No worries — try again!");
+            playMiss();
+            updateStats();
+            setTimeout(function () {
+              first.el.classList.remove("flipped");
+              card.classList.remove("flipped");
+              first.el.setAttribute("aria-label", "बंद कार्ड");
+              card.setAttribute("aria-label", "बंद कार्ड");
+              lockBoard = false;
+            }, 950);
+          }
+        }
+
+        function finishGame() {
+          var ratio = moves / totalPairs;
+          var stars = ratio <= 1.5 ? 3 : (ratio <= 2.2 ? 2 : 1);
+          totalStars += stars;
+
+          var html = "";
+          for (var i = 0; i < 3; i++) {
+            html += i < stars ? '<span class="on">★</span>' : '<span class="off">★</span>';
+          }
+          winStars.innerHTML = html;
+          winStats.textContent = "सभी " + totalPairs + " जोड़ियाँ सिर्फ़ " + moves + " चालों में मिलीं! · All " + totalPairs + " pairs found in " + moves + " moves!";
+          nextBtn.style.display = level === "hard" ? "none" : "";
+          winPanel.hidden = false;
+          updateStats();
+          playWin();
+          launchConfetti();
+          winPanel.scrollIntoView({ behavior: reduceMotion() ? "auto" : "smooth", block: "nearest" });
+        }
+
+        function launchConfetti() {
+          if (reduceMotion()) return;
+          var colors = ["#f5820b", "#ffb400", "#2e9e5b", "#e84393", "#3a86ff", "#ff595e"];
+          for (var i = 0; i < 42; i++) {
+            var piece = document.createElement("i");
+            var size = 7 + Math.random() * 8;
+            piece.style.left = Math.random() * 100 + "vw";
+            piece.style.width = size + "px";
+            piece.style.height = size * (0.5 + Math.random()) + "px";
+            piece.style.background = colors[i % colors.length];
+            confettiBox.appendChild(piece);
+            var drift = (Math.random() - 0.5) * 160;
+            var spin = (Math.random() - 0.5) * 720;
+            var anim = piece.animate(
+              [
+                { transform: "translate(0, -20px) rotate(0deg)", opacity: 1 },
+                { transform: "translate(" + drift + "px, 105vh) rotate(" + spin + "deg)", opacity: 0.9 }
+              ],
+              { duration: 2200 + Math.random() * 1400, easing: "cubic-bezier(.2,.7,.4,1)", delay: Math.random() * 350 }
+            );
+            (function (el, a) {
+              a.onfinish = function () { el.remove(); };
+              setTimeout(function () { el.remove(); }, 4500);
+            })(piece, anim);
+          }
+        }
+
+        /* ---------------- Controls ---------------- */
+        function wireChips(containerId, attr, apply) {
+          var box = document.getElementById(containerId);
+          box.addEventListener("click", function (e) {
+            var btn = e.target.closest("button[data-" + attr + "]");
+            if (!btn) return;
+            var chips = box.querySelectorAll(".chip");
+            for (var i = 0; i < chips.length; i++) chips[i].classList.remove("selected");
+            btn.classList.add("selected");
+            apply(btn.getAttribute("data-" + attr));
+            ac();
+            startGame();
+          });
+        }
+        wireChips("themeChips", "theme", function (v) { theme = v; });
+        wireChips("levelChips", "level", function (v) { level = v; });
+
+        document.getElementById("newGameBtn").addEventListener("click", function () { ac(); startGame(); });
+        document.getElementById("againBtn").addEventListener("click", function () { ac(); startGame(); });
+        nextBtn.addEventListener("click", function () {
+          var idx = LEVEL_ORDER.indexOf(level);
+          if (idx < LEVEL_ORDER.length - 1) {
+            level = LEVEL_ORDER[idx + 1];
+            var chips = document.querySelectorAll("#levelChips .chip");
+            for (var i = 0; i < chips.length; i++) {
+              chips[i].classList.toggle("selected", chips[i].getAttribute("data-level") === level);
+            }
+          }
+          ac();
+          startGame();
+        });
+
+        soundBtn.addEventListener("click", function () {
+          soundOn = !soundOn;
+          soundBtn.setAttribute("aria-pressed", soundOn ? "true" : "false");
+          soundBtn.innerHTML = soundOn
+            ? '🔊 आवाज़ चालू <small style="font-weight:600">Sound On</small>'
+            : '🔇 आवाज़ बंद <small style="font-weight:600">Sound Off</small>';
+          if (soundOn) { ac(); playMatch(); }
+        });
+
+        startGame();
+      })();
+    </script>
+  <div style="text-align:center;padding:14px 10px;background:#fff3e0;border-top:2px solid #ff9800;font-family:sans-serif;font-size:15px;">🎁 <a href="https://t.me/GoodMorningKidsBot" target="_blank" rel="noopener" style="color:#e65100;font-weight:700;">Good Morning Kids Printable Pack (20 pages) — sirf ₹199, yahan se lo!</a></div>
+<!-- Adsterra ads (GitHub Pages site 6231775) -->
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/f2aab14137246b166ffab0c2f48eb225"></script>
+<div id="container-f2aab14137246b166ffab0c2f48eb225"></div>
+<script data-cfasync="false" src="https://bauval.org/14/b26c99f8ab4002c619dc2e982f8e61aa"></script>
+</body>
+</html>

@@ -1,0 +1,1034 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Kids Car Race Learning Game — कार रेस खेल</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #fff6e0;
+        --bg-soft: #ffedbe;
+        --card: #ffffff;
+        --ink: #40260f;
+        --muted: #8a6844;
+        --saffron: #f97b0f;
+        --saffron-deep: #d95f02;
+        --saffron-soft: #ffe3c2;
+        --green: #2e9e4f;
+        --green-deep: #1e7a38;
+        --red: #e23e3e;
+        --blue: #2b7fff;
+        --yellow: #ffc531;
+        --road: #4c4a57;
+        --road-line: #ffe9a8;
+        --sky-top: #ffe9ad;
+        --sky-bottom: #fff6e0;
+        --hill: #9ed08a;
+        --hill2: #7cb95f;
+        --shadow: 0 6px 0 rgba(160, 84, 10, 0.18);
+        --opt-a: #ffe1e1;
+        --opt-b: #ddefe1;
+        --opt-c: #dcecff;
+        --opt-d: #fff0bf;
+        --opt-ink: #40260f;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #221407;
+          --bg-soft: #33200d;
+          --card: #33220f;
+          --ink: #ffedd6;
+          --muted: #d9b98f;
+          --saffron: #ff9435;
+          --saffron-deep: #ff9435;
+          --saffron-soft: #4a2c10;
+          --green: #4cc36e;
+          --green-deep: #4cc36e;
+          --road: #191921;
+          --road-line: #8a7a3a;
+          --sky-top: #3a2410;
+          --sky-bottom: #221407;
+          --hill: #2e5226;
+          --hill2: #24401d;
+          --shadow: 0 6px 0 rgba(0, 0, 0, 0.4);
+          --opt-a: #57282b;
+          --opt-b: #274a30;
+          --opt-c: #27405e;
+          --opt-d: #57471c;
+          --opt-ink: #ffedd6;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Baloo 2", "Noto Sans Devanagari", system-ui, sans-serif;
+        background: var(--bg);
+        color: var(--ink);
+        -webkit-tap-highlight-color: transparent;
+      }
+      button { font-family: inherit; cursor: pointer; }
+      .wrap { max-width: 720px; margin: 0 auto; padding: 14px 14px 28px; }
+
+      /* ---------- Header ---------- */
+      .hero { text-align: center; padding: 10px 4px 4px; }
+      .hero .sun-car { font-size: 2.6rem; line-height: 1; }
+      .hero h1 {
+        margin: 4px 0 0;
+        font-size: clamp(1.7rem, 6.5vw, 2.6rem);
+        font-weight: 800;
+        color: var(--saffron-deep);
+        line-height: 1.15;
+      }
+      .hero .en-title {
+        font-size: clamp(1rem, 4vw, 1.3rem);
+        font-weight: 700;
+        color: var(--ink);
+        margin-top: 2px;
+      }
+      .hero p.tagline { margin: 6px 0 0; color: var(--muted); font-size: 1.02rem; font-weight: 600; }
+
+      /* ---------- Screens ---------- */
+      .screen { display: none; }
+      .screen.active { display: block; animation: pop 0.25s ease; }
+      @keyframes pop { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+      /* ---------- Track select ---------- */
+      .choose-label { text-align: center; font-size: 1.25rem; font-weight: 800; margin: 18px 0 10px; }
+      .choose-label span { display: block; font-size: 0.95rem; color: var(--muted); font-weight: 600; }
+      .track-list { display: grid; gap: 14px; }
+      .track-card {
+        display: flex; align-items: center; gap: 14px;
+        width: 100%; text-align: left;
+        background: var(--card);
+        border: 3px solid var(--saffron-soft);
+        border-radius: 22px;
+        padding: 16px;
+        box-shadow: var(--shadow);
+        color: var(--ink);
+        min-height: 92px;
+        transition: transform 0.12s ease, border-color 0.12s ease;
+      }
+      .track-card:active { transform: scale(0.98); }
+      .track-card:hover { border-color: var(--saffron); }
+      .track-emoji {
+        font-size: 2.4rem; line-height: 1;
+        background: var(--saffron-soft);
+        border-radius: 16px;
+        width: 72px; height: 72px; flex: 0 0 72px;
+        display: flex; align-items: center; justify-content: center;
+      }
+      .track-info { flex: 1; min-width: 0; }
+      .track-name { font-size: 1.3rem; font-weight: 800; line-height: 1.2; }
+      .track-name small { display: block; font-size: 0.92rem; color: var(--muted); font-weight: 700; }
+      .track-desc { font-size: 0.95rem; color: var(--muted); font-weight: 600; margin-top: 2px; }
+      .track-stars { font-size: 1.05rem; letter-spacing: 2px; white-space: nowrap; }
+      .track-go {
+        background: var(--saffron); color: #fff; font-weight: 800;
+        border-radius: 999px; padding: 10px 14px; font-size: 1rem; white-space: nowrap;
+      }
+
+      .learn-chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 18px 0 4px; }
+      .learn-chips span {
+        background: var(--card); border: 2px solid var(--saffron-soft);
+        border-radius: 999px; padding: 7px 14px; font-weight: 700; font-size: 0.98rem;
+      }
+
+      .habit-card {
+        margin-top: 18px; background: var(--card);
+        border: 3px dashed var(--yellow); border-radius: 20px; padding: 14px 16px;
+        text-align: center;
+      }
+      .habit-card .habit-title { font-weight: 800; font-size: 1.1rem; color: var(--saffron-deep); }
+      .habit-card .habit-text { font-size: 1.15rem; font-weight: 700; margin-top: 4px; }
+      .habit-card .habit-en { color: var(--muted); font-weight: 600; font-size: 0.95rem; }
+
+      /* ---------- Game top bar ---------- */
+      .game-bar {
+        display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+        margin-bottom: 10px;
+      }
+      .bar-btn {
+        border: 3px solid var(--saffron-soft); background: var(--card); color: var(--ink);
+        border-radius: 999px; min-height: 48px; min-width: 48px;
+        padding: 6px 14px; font-size: 1.05rem; font-weight: 800;
+        display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      }
+      .bar-btn:active { transform: scale(0.95); }
+      .bar-mid { flex: 1; text-align: center; font-weight: 800; font-size: 1.05rem; min-width: 120px; }
+      .bar-mid small { display: block; color: var(--muted); font-size: 0.82rem; font-weight: 700; }
+      .star-count {
+        background: var(--card); border: 3px solid var(--saffron-soft); border-radius: 999px;
+        min-height: 48px; padding: 6px 14px; font-weight: 800; font-size: 1.05rem;
+        display: inline-flex; align-items: center; gap: 4px;
+      }
+
+      /* ---------- Race scene ---------- */
+      .scene {
+        position: relative; border-radius: 24px; overflow: hidden;
+        background: linear-gradient(180deg, var(--sky-top), var(--sky-bottom));
+        border: 3px solid var(--saffron-soft);
+        height: 218px;
+      }
+      .scene .sun {
+        position: absolute; top: 12px; right: 16px; width: 46px; height: 46px;
+        background: var(--yellow); border-radius: 50%;
+        box-shadow: 0 0 0 8px rgba(255, 197, 49, 0.3);
+      }
+      .scene .cloud {
+        position: absolute; background: #ffffff; opacity: 0.85; border-radius: 999px;
+      }
+      @media (prefers-color-scheme: dark) { .scene .cloud { opacity: 0.14; } }
+      .cloud.c1 { top: 18px; left: 8%; width: 74px; height: 22px; }
+      .cloud.c2 { top: 40px; left: 46%; width: 54px; height: 18px; }
+      .scene .hill {
+        position: absolute; bottom: 96px; border-radius: 50% 50% 0 0;
+      }
+      .hill.h1 { left: -30px; width: 190px; height: 64px; background: var(--hill); }
+      .hill.h2 { right: -20px; width: 220px; height: 78px; background: var(--hill2); }
+      .road {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 100px;
+        background: var(--road);
+      }
+      .road::before, .road::after {
+        content: ""; position: absolute; left: 0; right: 0; height: 0;
+        border-top: 5px dashed var(--road-line); opacity: 0.75;
+      }
+      .road::before { top: 48px; }
+      .road::after { top: 4px; border-top: 4px solid var(--road-line); opacity: 0.5; }
+      .finish-flag {
+        position: absolute; right: 6px; bottom: 96px; font-size: 2rem; line-height: 1; z-index: 3;
+      }
+      .mile {
+        position: absolute; bottom: 100px; font-size: 0.95rem; z-index: 1; opacity: 0.9;
+        transform: translateX(-50%);
+      }
+      .car {
+        position: absolute; width: 86px; z-index: 4;
+        transition: left 0.85s cubic-bezier(0.34, 1.3, 0.5, 1);
+        filter: drop-shadow(0 4px 3px rgba(0,0,0,0.25));
+      }
+      .car.rival { width: 74px; bottom: 56px; z-index: 3; opacity: 0.95; }
+      .car.player { bottom: 6px; }
+      .car.zoom { animation: zoomwiggle 0.85s ease; }
+      @keyframes zoomwiggle {
+        0% { transform: translateY(0) rotate(0deg); }
+        30% { transform: translateY(-5px) rotate(-1.5deg); }
+        60% { transform: translateY(-2px) rotate(1deg); }
+        100% { transform: translateY(0) rotate(0deg); }
+      }
+      .car-label {
+        position: absolute; transform: translateX(-50%); z-index: 5;
+        font-size: 0.78rem; font-weight: 800; background: var(--card);
+        border: 2px solid var(--saffron-soft); border-radius: 999px; padding: 1px 8px;
+        transition: left 0.85s cubic-bezier(0.34, 1.3, 0.5, 1);
+        white-space: nowrap;
+      }
+      .car-label.rival-label { bottom: 136px; }
+      .car-label.player-label { bottom: 84px; }
+      .burst-star {
+        position: absolute; z-index: 6; font-size: 1.5rem; pointer-events: none;
+        animation: burst 0.9s ease-out forwards;
+      }
+      @keyframes burst {
+        0% { opacity: 1; transform: translate(0, 0) scale(0.6); }
+        100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.4); }
+      }
+      .progress-dots { display: flex; gap: 6px; justify-content: center; margin: 10px 0 2px; flex-wrap: wrap; }
+      .progress-dots i {
+        width: 16px; height: 16px; border-radius: 50%;
+        background: var(--saffron-soft); border: 2px solid var(--saffron);
+        display: block;
+      }
+      .progress-dots i.done { background: var(--yellow); }
+
+      /* ---------- Question ---------- */
+      .q-card {
+        margin-top: 12px; background: var(--card); border: 3px solid var(--saffron-soft);
+        border-radius: 24px; padding: 18px 16px 16px; box-shadow: var(--shadow);
+      }
+      .q-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .q-cat {
+        background: var(--saffron); color: #fff; font-weight: 800; font-size: 0.95rem;
+        border-radius: 999px; padding: 5px 14px;
+      }
+      .listen-btn {
+        border: none; background: var(--saffron-soft); color: var(--ink);
+        border-radius: 999px; min-height: 48px; padding: 8px 16px;
+        font-size: 1rem; font-weight: 800;
+      }
+      .listen-btn:active { transform: scale(0.95); }
+      .q-visual { text-align: center; min-height: 20px; margin: 8px 0 2px; }
+      .q-visual .big-letter { font-size: 4.2rem; font-weight: 800; color: var(--saffron-deep); line-height: 1.1; }
+      .q-visual .big-emoji { font-size: 3.4rem; line-height: 1.2; }
+      .q-visual .count-row { font-size: 2.1rem; line-height: 1.5; letter-spacing: 4px; word-break: break-all; }
+      .q-visual .swatch {
+        width: 92px; height: 92px; border-radius: 50%; margin: 4px auto;
+        border: 4px solid rgba(0,0,0,0.12);
+      }
+      .q-text { text-align: center; font-size: clamp(1.3rem, 5.4vw, 1.7rem); font-weight: 800; line-height: 1.3; margin: 6px 0 2px; }
+      .q-text-en { text-align: center; color: var(--muted); font-weight: 700; font-size: 1rem; margin-bottom: 6px; }
+
+      .answers { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
+      @media (max-width: 380px) { .answers { grid-template-columns: 1fr; } }
+      .ans-btn {
+        border: 3px solid transparent; border-radius: 20px;
+        min-height: 76px; padding: 10px 8px;
+        font-size: 1.35rem; font-weight: 800; color: var(--opt-ink);
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+        transition: transform 0.1s ease;
+        line-height: 1.2;
+      }
+      .ans-btn small { font-size: 0.88rem; font-weight: 700; opacity: 0.75; }
+      .ans-btn .ans-emoji { font-size: 1.7rem; line-height: 1.1; }
+      .ans-btn .ans-swatch { width: 30px; height: 30px; border-radius: 50%; border: 3px solid rgba(0,0,0,0.15); }
+      .ans-btn[data-i="0"] { background: var(--opt-a); }
+      .ans-btn[data-i="1"] { background: var(--opt-b); }
+      .ans-btn[data-i="2"] { background: var(--opt-c); }
+      .ans-btn[data-i="3"] { background: var(--opt-d); }
+      .ans-btn:active { transform: scale(0.96); }
+      .ans-btn.correct { background: var(--green) !important; color: #fff; border-color: var(--green-deep); animation: happyjump 0.5s ease; }
+      .ans-btn.correct small { opacity: 0.9; }
+      .ans-btn.wrong { animation: shake 0.4s ease; opacity: 0.45; }
+      .ans-btn:disabled { cursor: default; }
+      @keyframes happyjump { 0% { transform: scale(1); } 40% { transform: scale(1.1) rotate(-2deg); } 100% { transform: scale(1); } }
+      @keyframes shake { 0%, 100% { transform: translateX(0); } 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+
+      .feedback {
+        min-height: 56px; margin-top: 14px; border-radius: 16px;
+        display: flex; align-items: center; justify-content: center; text-align: center;
+        font-size: 1.2rem; font-weight: 800; padding: 8px 12px;
+      }
+      .feedback.good { background: #e2f6e6; color: #176b2c; }
+      .feedback.try { background: #fff3d6; color: #8a5a00; }
+      @media (prefers-color-scheme: dark) {
+        .feedback.good { background: #1d4023; color: #a9ecb6; }
+        .feedback.try { background: #4d3a08; color: #ffd97a; }
+      }
+      .feedback:empty { background: transparent; }
+
+      /* ---------- Finish ---------- */
+      .finish-wrap { text-align: center; padding-top: 8px; }
+      .trophy { font-size: 5rem; line-height: 1.1; animation: happyjump 0.8s ease infinite alternate; }
+      .finish-wrap h2 { font-size: 2rem; font-weight: 800; margin: 4px 0 0; color: var(--saffron-deep); }
+      .finish-wrap .finish-en { font-weight: 700; color: var(--muted); font-size: 1.05rem; }
+      .earned-stars { font-size: 3rem; letter-spacing: 8px; margin: 8px 0 2px; }
+      .earned-stars .off { opacity: 0.22; filter: grayscale(1); }
+      .finish-stats { font-size: 1.1rem; font-weight: 700; margin: 6px 0 2px; }
+      .big-btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+        border: none; border-radius: 999px; min-height: 60px; padding: 12px 26px;
+        font-size: 1.2rem; font-weight: 800; color: #fff; background: var(--saffron);
+        box-shadow: var(--shadow); margin: 6px 4px;
+      }
+      .big-btn.green { background: var(--green); }
+      .big-btn.ghost { background: var(--card); color: var(--ink); border: 3px solid var(--saffron-soft); box-shadow: none; }
+      .big-btn:active { transform: scale(0.96); }
+      .confetti-piece {
+        position: fixed; top: -20px; z-index: 50; pointer-events: none;
+        animation: fall linear forwards; border-radius: 3px;
+      }
+      @keyframes fall {
+        to { transform: translateY(105vh) rotate(720deg); }
+      }
+
+      footer {
+        text-align: center; margin-top: 26px; color: var(--muted);
+        font-weight: 700; font-size: 0.98rem; line-height: 1.5;
+      }
+      footer .by { color: var(--saffron-deep); font-size: 1.05rem; }
+
+      @media (max-width: 560px) {
+        .track-card { gap: 10px; padding: 12px; }
+        .track-emoji { width: 56px; height: 56px; flex-basis: 56px; font-size: 1.9rem; border-radius: 13px; }
+        .track-name { font-size: 1.15rem; }
+        .track-stars { display: none; }
+        .track-go { padding: 9px 12px; font-size: 0.95rem; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        .car, .car-label { transition: none; }
+        .car.zoom, .trophy, .ans-btn.correct { animation: none; }
+        .screen.active { animation: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+
+      <!-- ================= START SCREEN ================= -->
+      <section id="screen-home" class="screen active">
+        <div class="hero">
+          <div class="sun-car" aria-hidden="true">🏎️</div>
+          <h1>कार रेस — सीखने वाला खेल</h1>
+          <div class="en-title">Kids Car Race Learning Game</div>
+          <p class="tagline">सही जवाब दो, कार आगे बढ़ाओ, रेस जीतो! 🚦<br />Answer right, move the car, win the race!</p>
+        </div>
+
+        <div class="choose-label">अपना Track चुनो <span>Choose your race track</span></div>
+        <div class="track-list" id="track-list"></div>
+
+        <div class="learn-chips" aria-label="What you will learn">
+          <span>🔤 हिंदी वर्णमाला</span>
+          <span>🔢 गिनती 1–10</span>
+          <span>🎨 रंग</span>
+          <span>🍎 English Words</span>
+        </div>
+
+        <div class="habit-card">
+          <div class="habit-title">🌟 आज की अच्छी आदत — Good Habit of the Day</div>
+          <div class="habit-text" id="habit-home-hi"></div>
+          <div class="habit-en" id="habit-home-en"></div>
+        </div>
+      </section>
+
+      <!-- ================= GAME SCREEN ================= -->
+      <section id="screen-game" class="screen">
+        <div class="game-bar">
+          <button class="bar-btn" id="btn-home" type="button" aria-label="घर वापस जाओ — Go home">🏠</button>
+          <div class="bar-mid"><span id="bar-track-name"></span><small id="bar-q-count"></small></div>
+          <div class="star-count" aria-label="Stars">⭐ <span id="bar-stars">0</span></div>
+          <button class="bar-btn" id="btn-sound" type="button" aria-label="आवाज़ चालू या बंद — Sound on or off">🔊</button>
+        </div>
+
+        <div class="scene" id="scene">
+          <div class="sun"></div>
+          <div class="cloud c1"></div>
+          <div class="cloud c2"></div>
+          <div class="hill h1"></div>
+          <div class="hill h2"></div>
+          <div class="mile" style="left:27%">🚩</div>
+          <div class="mile" style="left:52%">🚩</div>
+          <div class="mile" style="left:77%">🚩</div>
+          <div class="finish-flag">🏁</div>
+          <div class="road"></div>
+          <div class="car-label rival-label" id="rival-label">नीली कार</div>
+          <div class="car rival" id="car-rival"></div>
+          <div class="car-label player-label" id="player-label">तुम्हारी कार 🚗</div>
+          <div class="car player" id="car-player"></div>
+        </div>
+        <div class="progress-dots" id="progress-dots" aria-hidden="true"></div>
+
+        <div class="q-card">
+          <div class="q-top">
+            <span class="q-cat" id="q-cat"></span>
+            <button class="listen-btn" id="btn-listen" type="button">🔊 सवाल सुनो</button>
+          </div>
+          <div class="q-visual" id="q-visual"></div>
+          <div class="q-text" id="q-text"></div>
+          <div class="q-text-en" id="q-text-en"></div>
+          <div class="answers" id="answers"></div>
+          <div class="feedback" id="feedback" aria-live="polite"></div>
+        </div>
+      </section>
+
+      <!-- ================= FINISH SCREEN ================= -->
+      <section id="screen-finish" class="screen">
+        <div class="finish-wrap">
+          <div class="trophy" aria-hidden="true">🏆</div>
+          <h2>रेस पूरी! तुम जीत गए! 🎉</h2>
+          <div class="finish-en">Race finished — you are a champion!</div>
+          <div class="earned-stars" id="earned-stars"></div>
+          <div class="finish-stats" id="finish-stats"></div>
+          <div>
+            <button class="big-btn green" id="btn-next-track" type="button">अगला Track ➡️</button>
+            <button class="big-btn" id="btn-replay" type="button">🔁 फिर से खेलो</button>
+            <button class="big-btn ghost" id="btn-finish-home" type="button">🏠 घर जाओ</button>
+          </div>
+          <div class="habit-card">
+            <div class="habit-title">🌟 आज की अच्छी आदत — Good Habit</div>
+            <div class="habit-text" id="habit-finish-hi"></div>
+            <div class="habit-en" id="habit-finish-en"></div>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="by">By Mahesh Kumar</div>
+        <div>Good Morning Kids 🌞 — खेलो, सीखो, मुस्कुराओ!</div>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ==================== DATA ==================== */
+      var VARNAMALA = ["अ","आ","इ","ई","उ","ऊ","ए","ऐ","ओ","औ","क","ख","ग","घ","ङ","च","छ","ज","झ","ञ","ट","ठ","ड","ढ","ण","त","थ","द","ध","न","प","फ","ब","भ","म","य","र","ल","व","श","ष","स","ह"];
+
+      var LETTER_WORDS = [
+        { l: "अ", w: "अनार", e: "" }, { l: "आ", w: "आम", e: "🥭" },
+        { l: "इ", w: "इमली", e: "" }, { l: "उ", w: "उल्लू", e: "🦉" },
+        { l: "ऊ", w: "ऊन", e: "🧶" }, { l: "क", w: "कबूतर", e: "🕊️" },
+        { l: "ख", w: "खरगोश", e: "🐰" }, { l: "ग", w: "गमला", e: "🪴" },
+        { l: "घ", w: "घर", e: "🏠" }, { l: "च", w: "चूहा", e: "🐭" },
+        { l: "छ", w: "छतरी", e: "☂️" }, { l: "ज", w: "जहाज़", e: "🚢" },
+        { l: "झ", w: "झंडा", e: "🚩" }, { l: "ट", w: "टमाटर", e: "🍅" },
+        { l: "ड", w: "डमरू", e: "🥁" }, { l: "त", w: "तरबूज़", e: "🍉" },
+        { l: "द", w: "दवाई", e: "💊" }, { l: "ध", w: "धनुष", e: "🏹" },
+        { l: "न", w: "नल", e: "🚰" }, { l: "प", w: "पतंग", e: "🪁" },
+        { l: "फ", w: "फल", e: "🍇" }, { l: "ब", w: "बकरी", e: "🐐" },
+        { l: "भ", w: "भालू", e: "🐻" }, { l: "म", w: "मछली", e: "🐟" },
+        { l: "र", w: "रस्सी", e: "🪢" }, { l: "ल", w: "लट्टू", e: "🪀" },
+        { l: "व", w: "वृक्ष", e: "🌳" }, { l: "श", w: "शेर", e: "🦁" },
+        { l: "स", w: "सेब", e: "🍎" }, { l: "ह", w: "हाथी", e: "🐘" }
+      ];
+
+      var HINDI_NUM = { 1: "१", 2: "२", 3: "३", 4: "४", 5: "५", 6: "६", 7: "७", 8: "८", 9: "९", 10: "१०" };
+
+      var COLOURS = [
+        { hi: "लाल", en: "Red", hex: "#e23e3e" },
+        { hi: "नीला", en: "Blue", hex: "#2b7fff" },
+        { hi: "हरा", en: "Green", hex: "#2e9e4f" },
+        { hi: "पीला", en: "Yellow", hex: "#f5b800" },
+        { hi: "नारंगी", en: "Orange", hex: "#f97316" },
+        { hi: "गुलाबी", en: "Pink", hex: "#ec4899" },
+        { hi: "बैंगनी", en: "Purple", hex: "#8b5cf6" },
+        { hi: "काला", en: "Black", hex: "#26262b" },
+        { hi: "सफ़ेद", en: "White", hex: "#ffffff" },
+        { hi: "भूरा", en: "Brown", hex: "#8d5a2b" }
+      ];
+
+      var COLOUR_FACTS = [
+        { thing: "आसमान", thingEn: "the sky", colour: "नीला" },
+        { thing: "घास", thingEn: "grass", colour: "हरा" },
+        { thing: "केला", thingEn: "a banana", colour: "पीला" },
+        { thing: "सेब", thingEn: "an apple", colour: "लाल" },
+        { thing: "बर्फ़", thingEn: "snow", colour: "सफ़ेद" },
+        { thing: "सूरज", thingEn: "the sun", colour: "पीला" },
+        { thing: "संतरा", thingEn: "an orange", colour: "नारंगी" },
+        { thing: "गुलाब", thingEn: "a rose", colour: "लाल" }
+      ];
+
+      var WORDS = [
+        { en: "Apple", hi: "सेब", e: "🍎", letter: "A" },
+        { en: "Ball", hi: "गेंद", e: "⚽", letter: "B" },
+        { en: "Cat", hi: "बिल्ली", e: "🐱", letter: "C" },
+        { en: "Dog", hi: "कुत्ता", e: "🐶", letter: "D" },
+        { en: "Elephant", hi: "हाथी", e: "🐘", letter: "E" },
+        { en: "Fish", hi: "मछली", e: "🐟", letter: "F" },
+        { en: "Grapes", hi: "अंगूर", e: "🍇", letter: "G" },
+        { en: "Hen", hi: "मुर्गी", e: "🐔", letter: "H" },
+        { en: "Sun", hi: "सूरज", e: "☀️", letter: "S" },
+        { en: "Moon", hi: "चाँद", e: "🌙", letter: "M" },
+        { en: "Cow", hi: "गाय", e: "🐄", letter: "C" },
+        { en: "Bird", hi: "चिड़िया", e: "🐦", letter: "B" },
+        { en: "Flower", hi: "फूल", e: "🌸", letter: "F" },
+        { en: "Book", hi: "किताब", e: "📖", letter: "B" },
+        { en: "Water", hi: "पानी", e: "💧", letter: "W" },
+        { en: "Milk", hi: "दूध", e: "🥛", letter: "M" },
+        { en: "Banana", hi: "केला", e: "🍌", letter: "B" },
+        { en: "Tree", hi: "पेड़", e: "🌳", letter: "T" }
+      ];
+
+      var HABITS = [
+        { hi: "रोज़ सुबह उठकर दाँत साफ़ करो 🪥", en: "Brush your teeth every morning" },
+        { hi: "खाना खाने से पहले साबुन से हाथ धोओ 🧼", en: "Wash your hands before eating" },
+        { hi: "रोज़ एक फल ज़रूर खाओ 🍎", en: "Eat one fruit every day" },
+        { hi: "सोने से पहले एक किताब पढ़ो 📖", en: "Read a book before sleeping" },
+        { hi: "बड़ों को नमस्ते और प्रणाम करो 🙏", en: "Greet your elders with respect" },
+        { hi: "खेलने के बाद खिलौने अपनी जगह रखो 🧸", en: "Put your toys back after playing" },
+        { hi: "रोज़ खूब पानी पियो 💧", en: "Drink lots of water every day" },
+        { hi: "स्कूल में दोस्तों से प्यार से बोलो 😊", en: "Speak kindly to friends at school" },
+        { hi: "सुबह जल्दी उठो और सूरज को नमस्ते करो 🌞", en: "Wake up early and greet the sun" }
+      ];
+
+      var PRAISE = ["शाबाश! 🎉", "बहुत बढ़िया! 🌟", "वाह! सही जवाब! 🚀", "तुम तो चैम्पियन हो! 🏅", "कमाल कर दिया! 🎈"];
+      var ENCOURAGE = [
+        "कोई बात नहीं! फिर से कोशिश करो 💪",
+        "थोड़ा सोचो, तुम कर सकते हो! 🌈",
+        "गलती से ही सीखते हैं! एक बार और 😊",
+        "हिम्मत रखो, अगला जवाब सही होगा! 🌻"
+      ];
+
+      var TRACKS = [
+        {
+          name: "शहर की रेस", en: "City Race", emoji: "🌆",
+          desc: "आसान सवाल — गिनती 1–5, रंग और पहले अक्षर",
+          descEn: "Easy — numbers 1–5, colours, first letters",
+          gens: ["varnaWordEasy", "numNext5", "numCount5", "colourSee", "engMeaning"]
+        },
+        {
+          name: "जंगल की रेस", en: "Jungle Race", emoji: "🌴",
+          desc: "थोड़ा मज़ेदार — गिनती 1–10, अक्षर क्रम, English शब्द",
+          descEn: "Numbers 1–10, letter order, English words",
+          gens: ["varnaWord", "varnaNext", "numNext10", "numCount10", "colourFact", "engWord"]
+        },
+        {
+          name: "पहाड़ की रेस", en: "Mountain Race", emoji: "⛰️",
+          desc: "चैम्पियन सवाल — सब कुछ मिला-जुला, हिंदी अंक भी",
+          descEn: "Champion mix — everything, plus Hindi numerals",
+          gens: ["varnaNext", "varnaWord", "numHindi", "numCount10", "colourSee", "colourFact", "engLetter", "engMeaning", "engWord"]
+        }
+      ];
+
+      var QUESTIONS_PER_RACE = 10;
+
+      /* ==================== HELPERS ==================== */
+      function rand(n) { return Math.floor(Math.random() * n); }
+      function pick(arr) { return arr[rand(arr.length)]; }
+      function shuffle(arr) {
+        var a = arr.slice();
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = rand(i + 1), t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+      function sampleOthers(arr, item, count, keyFn) {
+        var pool = arr.filter(function (x) { return keyFn(x) !== keyFn(item); });
+        return shuffle(pool).slice(0, count);
+      }
+      function el(id) { return document.getElementById(id); }
+
+      /* ==================== SOUND (Web Audio) ==================== */
+      var audioCtx = null;
+      var soundOn = true;
+      function ensureAudio() {
+        if (!audioCtx) {
+          try { audioCtx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { audioCtx = null; }
+        }
+        if (audioCtx && audioCtx.state === "suspended") { audioCtx.resume(); }
+      }
+      function tone(freq, start, dur, type, vol) {
+        if (!audioCtx || !soundOn) return;
+        var t = audioCtx.currentTime + start;
+        var osc = audioCtx.createOscillator();
+        var gain = audioCtx.createGain();
+        osc.type = type || "sine";
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(vol || 0.22, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+        osc.connect(gain); gain.connect(audioCtx.destination);
+        osc.start(t); osc.stop(t + dur + 0.05);
+      }
+      function playCorrect() { ensureAudio(); tone(523, 0, 0.16, "triangle"); tone(659, 0.1, 0.16, "triangle"); tone(784, 0.2, 0.3, "triangle"); }
+      function playWrong() { ensureAudio(); tone(330, 0, 0.18, "sine", 0.15); tone(262, 0.14, 0.28, "sine", 0.15); }
+      function playClick() { ensureAudio(); tone(700, 0, 0.07, "square", 0.08); }
+      function playFinish() {
+        ensureAudio();
+        var notes = [523, 659, 784, 1047, 784, 1047, 1319];
+        for (var i = 0; i < notes.length; i++) tone(notes[i], i * 0.14, 0.3, "triangle", 0.24);
+      }
+
+      /* ==================== SPEECH ==================== */
+      function speakQuestion() {
+        try {
+          if (!("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel();
+          var text = currentQ ? currentQ.qHi : "";
+          if (currentQ) {
+            text += "। जवाब हैं: " + currentQ.options.map(function (o) { return o.speak || o.label; }).join(", ");
+          }
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "hi-IN"; u.rate = 0.92;
+          window.speechSynthesis.speak(u);
+        } catch (e) { /* speech is a bonus; ignore failures */ }
+      }
+
+      /* ==================== CAR SVG ==================== */
+      function carSVG(body, roof) {
+        return '<svg viewBox="0 0 120 70" width="100%" aria-hidden="true">' +
+          '<path d="M6 50 V38 Q6 32 14 31 L28 29 L44 14 Q47 10 54 10 H74 Q80 10 84 15 L94 28 L106 31 Q114 33 114 40 V50 Q114 54 108 54 H100 A14 14 0 0 0 72 54 H48 A14 14 0 0 0 20 54 H12 Q6 54 6 50 Z" fill="' + body + '"/>' +
+          '<path d="M48 26 L58 14 H64 V26 Z" fill="' + roof + '"/>' +
+          '<path d="M68 14 H74 Q78 14 81 18 L88 26 H68 Z" fill="' + roof + '"/>' +
+          '<circle cx="109" cy="40" r="3.5" fill="#ffe066"/>' +
+          '<circle cx="34" cy="54" r="11" fill="#26262b"/><circle cx="34" cy="54" r="5" fill="#c9ced6"/>' +
+          '<circle cx="86" cy="54" r="11" fill="#26262b"/><circle cx="86" cy="54" r="5" fill="#c9ced6"/>' +
+          '</svg>';
+      }
+      el("car-player").innerHTML = carSVG("#e23e3e", "#bfe8ff");
+      el("car-rival").innerHTML = carSVG("#2b7fff", "#d6f0ff");
+
+      /* ==================== QUESTION GENERATORS ==================== */
+      function makeOptions(correct, others) {
+        var all = shuffle([correct].concat(others));
+        return { options: all, correctIndex: all.indexOf(correct) };
+      }
+
+      var GENS = {
+        varnaWordEasy: function () { return varnaWordQ(10); },
+        varnaWord: function () { return varnaWordQ(LETTER_WORDS.length); },
+        varnaNext: function () {
+          var i = rand(VARNAMALA.length - 1);
+          var letter = VARNAMALA[i];
+          var correct = { label: VARNAMALA[i + 1] };
+          var others = sampleOthers(VARNAMALA, VARNAMALA[i + 1], 3, function (x) { return x; })
+            .map(function (x) { return { label: x }; });
+          var m = makeOptions(correct, others);
+          return {
+            cat: "🔤 वर्णमाला", catEn: "Letters",
+            qHi: "‘" + letter + "’ के बाद कौन सा अक्षर आता है?",
+            qEn: "Which letter comes after '" + letter + "'?",
+            visual: '<div class="big-letter">' + letter + ' → ?</div>',
+            options: m.options, correctIndex: m.correctIndex
+          };
+        },
+        numNext5: function () { return numNextQ(5); },
+        numNext10: function () { return numNextQ(9); },
+        numCount5: function () { return numCountQ(5); },
+        numCount10: function () { return numCountQ(10); },
+        numHindi: function () {
+          var n = 1 + rand(10);
+          var correct = { label: String(n), speak: String(n) };
+          var others = sampleOthers([1,2,3,4,5,6,7,8,9,10], n, 3, function (x) { return x; })
+            .map(function (x) { return { label: String(x), speak: String(x) }; });
+          var m = makeOptions(correct, others);
+          return {
+            cat: "🔢 गिनती", catEn: "Numbers",
+            qHi: "यह हिंदी अंक कौन सी संख्या है?",
+            qEn: "What number is this Hindi numeral?",
+            visual: '<div class="big-letter">' + HINDI_NUM[n] + '</div>',
+            options: m.options, correctIndex: m.correctIndex
+          };
+        },
+        colourSee: function () {
+          var c = pick(COLOURS);
+          var correct = { label: c.hi, sub: c.en, swatch: c.hex, speak: c.hi };
+          var others = sampleOthers(COLOURS, c, 3, function (x) { return x.hi; })
+            .map(function (x) { return { label: x.hi, sub: x.en, swatch: x.hex, speak: x.hi }; });
+          var m = makeOptions(correct, others);
+          return {
+            cat: "🎨 रंग", catEn: "Colours",
+            qHi: "यह कौन सा रंग है?",
+            qEn: "Which colour is this?",
+            visual: '<div class="swatch" style="background:' + c.hex + '"></div>',
+            options: m.options, correctIndex: m.correctIndex
+          };
+        },
+        colourFact: function () {
+          var f = pick(COLOUR_FACTS);
+          var c = COLOURS.filter(function (x) { return x.hi === f.colour; })[0];
+          var correct = { label: c.hi, sub: c.en, swatch: c.hex, speak: c.hi };
+          var others = sampleOthers(COLOURS, c, 3, function (x) { return x.hi; })
+            .map(function (x) { return { label: x.hi, sub: x.en, swatch: x.hex, speak: x.hi }; });
+          var m = makeOptions(correct, others);
+          return {
+            cat: "🎨 रंग", catEn: "Colours",
+            qHi: f.thing + " का रंग कौन सा होता है?",
+            qEn: "What colour is " + f.thingEn + "?",
+            visual: "",
+            options: m.options, correctIndex: m.correctIndex
+          };
+        },
+        engMeaning: function () {
+          var w = pick(WORDS);
+          var correct = { label: w.hi, emoji: w.e, speak: w.hi };
+          var others = sampleOthers(WORDS, w, 3, function (x) { return x.hi; })
+            .map(function (x) { return { label: x.hi, emoji: x.e, speak: x.hi }; });
+          var m = makeOptions(correct, others);
+          return {
+            cat: "🍎 English", catEn: "Words",
+            qHi: "‘" + w.en + "’ का मतलब क्या होता है?",
+            qEn: "What does '" + w.en + "' mean?",
+            visual: '<div class="big-emoji">' + w.e + '</div>',
+            options: m.options, correctIndex: m.correctIndex
+          };
+        },
+        engWord: function () {
+          var w = pick(WORDS);
+          var correct = { label: w.en, emoji: w.e, speak: w.en };
+          var others = sampleOthers(WORDS, w, 3, function (x) { return x.en; })
+            .map(function (x) { return { label: x.en, emoji: x.e, speak: x.en }; });
+          var m = makeOptions(correct, others);
+          return {
+            cat: "🍎 English", catEn: "Words",
+            qHi: w.hi + " को English में क्या कहते हैं?",
+            qEn: "What do we call '" + w.hi + "' in English?",
+            visual: '<div class="big-emoji">' + w.e + '</div>',
+            options: m.options, correctIndex: m.correctIndex
+          };
+        },
+        engLetter: function () {
+          var starters = WORDS.filter(function (w) {
+            return WORDS.filter(function (x) { return x.letter === w.letter; }).length === 1;
+          });
+          var w = pick(starters.length ? starters : WORDS);
+          var correct = { label: w.en, emoji: w.e, speak: w.en };
+          var others = WORDS.filter(function (x) { return x.letter !== w.letter && x.en !== w.en; });
+          others = shuffle(others).slice(0, 3).map(function (x) { return { label: x.en, emoji: x.e, speak: x.en }; });
+          var m = makeOptions(correct, others);
+          return {
+            cat: "🍎 English", catEn: "ABC",
+            qHi: "‘" + w.letter + "’ से शुरू होने वाला शब्द कौन सा है?",
+            qEn: "Which word starts with '" + w.letter + "'?",
+            visual: '<div class="big-letter">' + w.letter + '</div>',
+            options: m.options, correctIndex: m.correctIndex
+          };
+        }
+      };
+
+      function varnaWordQ(limit) {
+        var pool = LETTER_WORDS.slice(0, limit);
+        var item = pick(pool);
+        var correct = { label: item.w, emoji: item.e, speak: item.w };
+        var others = sampleOthers(LETTER_WORDS, item, 3, function (x) { return x.w; })
+          .map(function (x) { return { label: x.w, emoji: x.e, speak: x.w }; });
+        var m = makeOptions(correct, others);
+        return {
+          cat: "🔤 वर्णमाला", catEn: "Letters",
+          qHi: "‘" + item.l + "’ से क्या होता है?",
+          qEn: "What starts with the letter '" + item.l + "'?",
+          visual: '<div class="big-letter">' + item.l + '</div>',
+          options: m.options, correctIndex: m.correctIndex
+        };
+      }
+      function numNextQ(maxN) {
+        var n = 1 + rand(maxN);
+        var correct = { label: String(n + 1), speak: String(n + 1) };
+        var pool = [];
+        for (var k = 1; k <= 10; k++) if (k !== n + 1) pool.push(k);
+        var others = shuffle(pool).slice(0, 3).map(function (x) { return { label: String(x), speak: String(x) }; });
+        var m = makeOptions(correct, others);
+        return {
+          cat: "🔢 गिनती", catEn: "Numbers",
+          qHi: n + " के बाद कौन सी संख्या आती है?",
+          qEn: "Which number comes after " + n + "?",
+          visual: '<div class="big-letter">' + n + ' → ?</div>',
+          options: m.options, correctIndex: m.correctIndex
+        };
+      }
+      function numCountQ(maxN) {
+        var n = 1 + rand(maxN);
+        var item = pick(["⭐", "🍎", "🎈", "🐥", "🌸"]);
+        var row = "";
+        for (var k = 0; k < n; k++) row += item;
+        var correct = { label: String(n), speak: String(n) };
+        var pool = [];
+        for (var j = 1; j <= 10; j++) if (j !== n) pool.push(j);
+        var others = shuffle(pool).slice(0, 3).map(function (x) { return { label: String(x), speak: String(x) }; });
+        var m = makeOptions(correct, others);
+        return {
+          cat: "🔢 गिनती", catEn: "Counting",
+          qHi: "गिनो! यहाँ कितने हैं?",
+          qEn: "Count them! How many are there?",
+          visual: '<div class="count-row">' + row + '</div>',
+          options: m.options, correctIndex: m.correctIndex
+        };
+      }
+
+      /* ==================== GAME STATE ==================== */
+      var trackIndex = 0;
+      var qNumber = 0;          // questions completed
+      var correctCount = 0;
+      var totalMistakes = 0;
+      var starsEarned = {};     // trackIndex -> stars (this session only)
+      var currentQ = null;
+      var locked = false;
+      var playerPos = 0;        // percent 0..88 visual (car width offset)
+      var rivalPos = 0;
+
+      function showScreen(id) {
+        var screens = document.querySelectorAll(".screen");
+        for (var i = 0; i < screens.length; i++) screens[i].classList.remove("active");
+        el(id).classList.add("active");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+
+      function renderTrackList() {
+        var list = el("track-list");
+        list.innerHTML = "";
+        TRACKS.forEach(function (t, i) {
+          var btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "track-card";
+          var stars = starsEarned[i] || 0;
+          var starStr = "";
+          for (var s = 0; s < 3; s++) starStr += s < stars ? "⭐" : "☆";
+          btn.innerHTML =
+            '<span class="track-emoji">' + t.emoji + '</span>' +
+            '<span class="track-info">' +
+              '<span class="track-name">Track ' + (i + 1) + ': ' + t.name + '<small>' + t.en + '</small></span>' +
+              '<span class="track-desc">' + t.desc + '</span>' +
+            '</span>' +
+            '<span class="track-stars" aria-label="' + stars + ' stars earned">' + starStr + '</span>' +
+            '<span class="track-go">खेलो ▶</span>';
+          btn.addEventListener("click", function () { ensureAudio(); playClick(); startRace(i); });
+          list.appendChild(btn);
+        });
+      }
+
+      function setCarPositions() {
+        var scene = el("scene");
+        var maxLeft = scene.clientWidth - 96;
+        el("car-player").style.left = Math.max(0, playerPos / 100 * maxLeft) + "px";
+        el("car-rival").style.left = Math.max(0, rivalPos / 100 * (scene.clientWidth - 84)) + "px";
+        el("player-label").style.left = (Math.max(0, playerPos / 100 * maxLeft) + 43) + "px";
+        el("rival-label").style.left = (Math.max(0, rivalPos / 100 * (scene.clientWidth - 84)) + 37) + "px";
+      }
+
+      function renderDots() {
+        var dots = el("progress-dots");
+        dots.innerHTML = "";
+        for (var i = 0; i < QUESTIONS_PER_RACE; i++) {
+          var d = document.createElement("i");
+          if (i < correctCount) d.className = "done";
+          dots.appendChild(d);
+        }
+      }
+
+      function startRace(idx) {
+        trackIndex = idx;
+        qNumber = 0; correctCount = 0; totalMistakes = 0;
+        playerPos = 0; rivalPos = 0;
+        el("bar-track-name").textContent = TRACKS[idx].emoji + " " + TRACKS[idx].name;
+        el("bar-stars").textContent = "0";
+        showScreen("screen-game");
+        renderDots();
+        requestAnimationFrame(setCarPositions);
+        nextQuestion();
+      }
+
+      function nextQuestion() {
+        locked = false;
+        var gens = TRACKS[trackIndex].gens;
+        var genName = gens[rand(gens.length)];
+        currentQ = GENS[genName]();
+        el("bar-q-count").textContent = "सवाल " + (qNumber + 1) + " / " + QUESTIONS_PER_RACE + " • Question " + (qNumber + 1) + " of " + QUESTIONS_PER_RACE;
+        el("q-cat").textContent = currentQ.cat;
+        el("q-visual").innerHTML = currentQ.visual || "";
+        el("q-text").textContent = currentQ.qHi;
+        el("q-text-en").textContent = currentQ.qEn;
+        var fb = el("feedback");
+        fb.textContent = ""; fb.className = "feedback";
+        var box = el("answers");
+        box.innerHTML = "";
+        currentQ.options.forEach(function (opt, i) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "ans-btn";
+          b.setAttribute("data-i", String(i % 4));
+          var inner = "";
+          if (opt.swatch) inner += '<span class="ans-swatch" style="background:' + opt.swatch + '"></span>';
+          if (opt.emoji) inner += '<span class="ans-emoji">' + opt.emoji + '</span>';
+          inner += "<span>" + opt.label + "</span>";
+          if (opt.sub) inner += "<small>" + opt.sub + "</small>";
+          b.innerHTML = inner;
+          b.addEventListener("click", function () { answer(i, b); });
+          box.appendChild(b);
+        });
+      }
+
+      function starBurst() {
+        var scene = el("scene");
+        var car = el("car-player");
+        var cx = car.offsetLeft + 43, cy = 120;
+        for (var i = 0; i < 6; i++) {
+          var s = document.createElement("span");
+          s.className = "burst-star";
+          s.textContent = pick(["⭐", "🌟", "✨"]);
+          s.style.left = cx + "px";
+          s.style.top = cy + "px";
+          var ang = (Math.PI * 2 * i) / 6 + Math.random() * 0.5;
+          var dist = 46 + rand(30);
+          s.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+          s.style.setProperty("--dy", Math.sin(ang) * dist - 20 + "px");
+          scene.appendChild(s);
+          (function (node) { setTimeout(function () { node.remove(); }, 950); })(s);
+        }
+      }
+
+      function answer(i, btn) {
+        if (locked) return;
+        ensureAudio();
+        var fb = el("feedback");
+        if (i === currentQ.correctIndex) {
+          locked = true;
+          btn.classList.add("correct");
+          var all = el("answers").querySelectorAll(".ans-btn");
+          for (var k = 0; k < all.length; k++) all[k].disabled = true;
+          playCorrect();
+          correctCount++; qNumber++;
+          fb.textContent = pick(PRAISE) + " कार आगे बढ़ी!";
+          fb.className = "feedback good";
+          el("bar-stars").textContent = String(correctCount);
+          playerPos = Math.min(100, correctCount * 10);
+          rivalPos = Math.min(88, rivalPos + 4 + rand(5));
+          var car = el("car-player");
+          car.classList.remove("zoom"); void car.offsetWidth; car.classList.add("zoom");
+          setCarPositions();
+          starBurst();
+          renderDots();
+          setTimeout(function () {
+            if (correctCount >= QUESTIONS_PER_RACE) { finishRace(); }
+            else { nextQuestion(); }
+          }, 1250);
+        } else {
+          totalMistakes++;
+          playWrong();
+          btn.classList.add("wrong");
+          btn.disabled = true;
+          fb.textContent = pick(ENCOURAGE);
+          fb.className = "feedback try";
+        }
+      }
+
+      function confetti() {
+        var colours = ["#f97b0f", "#2e9e4f", "#2b7fff", "#ffc531", "#e23e3e", "#ec4899"];
+        for (var i = 0; i < 40; i++) {
+          var p = document.createElement("span");
+          p.className = "confetti-piece";
+          p.style.left = rand(100) + "vw";
+          p.style.width = 8 + rand(8) + "px";
+          p.style.height = 10 + rand(10) + "px";
+          p.style.background = pick(colours);
+          p.style.animationDuration = 2.2 + Math.random() * 2 + "s";
+          p.style.animationDelay = Math.random() * 0.6 + "s";
+          document.body.appendChild(p);
+          (function (node) { setTimeout(function () { node.remove(); }, 5200); })(p);
+        }
+      }
+
+      function finishRace() {
+        var stars = totalMistakes <= 1 ? 3 : totalMistakes <= 4 ? 2 : 1;
+        if (!starsEarned[trackIndex] || starsEarned[trackIndex] < stars) starsEarned[trackIndex] = stars;
+        playFinish();
+        confetti();
+        var starHTML = "";
+        for (var s = 0; s < 3; s++) starHTML += '<span class="' + (s < stars ? "" : "off") + '">⭐</span>';
+        el("earned-stars").innerHTML = starHTML;
+        el("finish-stats").textContent =
+          "तुमने " + QUESTIONS_PER_RACE + " सवालों के सही जवाब दिए! " +
+          (totalMistakes === 0 ? "एक भी गलती नहीं — सुपरस्टार! 🌟" : "गलतियाँ: " + totalMistakes + " — फिर भी बहुत बढ़िया कोशिश!");
+        var nextBtn = el("btn-next-track");
+        if (trackIndex < TRACKS.length - 1) {
+          nextBtn.style.display = "";
+          nextBtn.textContent = "अगला Track: " + TRACKS[trackIndex + 1].name + " ➡️";
+        } else {
+          nextBtn.style.display = "none";
+        }
+        var habit = pick(HABITS);
+        el("habit-finish-hi").textContent = habit.hi;
+        el("habit-finish-en").textContent = habit.en;
+        showScreen("screen-finish");
+        renderTrackList();
+      }
+
+      /* ==================== WIRING ==================== */
+      el("btn-home").addEventListener("click", function () { playClick(); showScreen("screen-home"); });
+      el("btn-finish-home").addEventListener("click", function () { playClick(); showScreen("screen-home"); });
+      el("btn-replay").addEventListener("click", function () { playClick(); startRace(trackIndex); });
+      el("btn-next-track").addEventListener("click", function () { playClick(); startRace(Math.min(trackIndex + 1, TRACKS.length - 1)); });
+      el("btn-listen").addEventListener("click", function () { speakQuestion(); });
+      el("btn-sound").addEventListener("click", function () {
+        soundOn = !soundOn;
+        el("btn-sound").textContent = soundOn ? "🔊" : "🔇";
+        if (soundOn) playClick();
+      });
+      window.addEventListener("resize", setCarPositions);
+
+      var homeHabit = pick(HABITS);
+      el("habit-home-hi").textContent = homeHabit.hi;
+      el("habit-home-en").textContent = homeHabit.en;
+      renderTrackList();
+    </script>
+  <div style="text-align:center;padding:14px 10px;background:#fff3e0;border-top:2px solid #ff9800;font-family:sans-serif;font-size:15px;">🎁 <a href="https://t.me/GoodMorningKidsBot" target="_blank" rel="noopener" style="color:#e65100;font-weight:700;">Good Morning Kids Printable Pack (20 pages) — sirf ₹199, yahan se lo!</a></div>
+<!-- Adsterra ads (GitHub Pages site 6231775) -->
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/f2aab14137246b166ffab0c2f48eb225"></script>
+<div id="container-f2aab14137246b166ffab0c2f48eb225"></div>
+<script data-cfasync="false" src="https://bauval.org/14/b26c99f8ab4002c619dc2e982f8e61aa"></script>
+</body>
+</html>

@@ -1,0 +1,835 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>ABC Tracing Game for Kids</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #fff3df;
+        --bg-soft: #ffe8c2;
+        --card: #ffffff;
+        --ink: #4a2a10;
+        --ink-soft: #8a5a2b;
+        --saffron: #f97316;
+        --saffron-deep: #c2410c;
+        --marigold: #ffb020;
+        --leaf: #2f9e44;
+        --leaf-deep: #1f7a33;
+        --line: #ffd8a8;
+        --chip: #fff7ea;
+        --paper: #fff9ef;
+        --shadow: 0 10px 30px rgba(194, 65, 12, 0.14);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #221204;
+          --bg-soft: #331b06;
+          --card: #38220c;
+          --ink: #ffe9c4;
+          --ink-soft: #e8b877;
+          --saffron: #fb923c;
+          --saffron-deep: #fdba74;
+          --marigold: #fbbf24;
+          --leaf: #4ade80;
+          --leaf-deep: #22c55e;
+          --line: #6b4423;
+          --chip: #2c1a08;
+          --paper: #fff9ef;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+        }
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        font-family: "Baloo 2", "Noto Sans Devanagari", system-ui, sans-serif;
+        background:
+          radial-gradient(circle at 12% 0%, var(--bg-soft) 0, transparent 340px),
+          radial-gradient(circle at 92% 12%, var(--bg-soft) 0, transparent 300px),
+          var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+      }
+      button { font-family: inherit; cursor: pointer; }
+      .wrap { max-width: 560px; margin: 0 auto; padding: 18px 14px 30px; }
+
+      header.top { text-align: center; padding: 6px 4px 2px; }
+      header.top h1 {
+        margin: 0;
+        font-size: clamp(30px, 8vw, 42px);
+        font-weight: 800;
+        line-height: 1.15;
+        color: var(--saffron-deep);
+        letter-spacing: 0.2px;
+      }
+      header.top h1 .en { color: var(--ink); }
+      header.top p {
+        margin: 6px auto 0;
+        font-size: clamp(16px, 4.4vw, 19px);
+        font-weight: 600;
+        color: var(--ink-soft);
+        max-width: 420px;
+      }
+      .star-bank {
+        display: inline-flex; align-items: center; gap: 7px;
+        margin-top: 12px; padding: 7px 16px;
+        background: var(--card); border: 2px solid var(--line); border-radius: 999px;
+        font-size: 17px; font-weight: 800; color: var(--ink);
+        box-shadow: var(--shadow);
+      }
+      .star-bank svg { width: 22px; height: 22px; }
+
+      /* Mode tabs */
+      .mode-tabs { display: flex; gap: 10px; margin: 18px 0 14px; }
+      .mode-tabs button {
+        flex: 1; min-height: 56px; border-radius: 16px;
+        border: 3px solid var(--line); background: var(--card); color: var(--ink);
+        font-size: clamp(17px, 4.6vw, 20px); font-weight: 800; line-height: 1.2;
+        padding: 8px 6px;
+      }
+      .mode-tabs button small { display: block; font-size: 13px; font-weight: 700; color: var(--ink-soft); }
+      .mode-tabs button.active { background: var(--saffron); border-color: var(--saffron); color: #fff; }
+      .mode-tabs button.active small { color: #ffe8c2; }
+
+      /* Stage card */
+      .stage {
+        position: relative;
+        background: var(--card);
+        border: 3px solid var(--line);
+        border-radius: 26px;
+        box-shadow: var(--shadow);
+        padding: 16px 14px 18px;
+        overflow: hidden;
+      }
+      .letter-head { text-align: center; }
+      .letter-name {
+        font-size: clamp(21px, 5.6vw, 26px); font-weight: 800; color: var(--ink); line-height: 1.25;
+      }
+      .letter-name .tr { color: var(--saffron-deep); }
+      .word-row {
+        display: flex; align-items: center; justify-content: center; gap: 12px;
+        margin-top: 8px; flex-wrap: wrap;
+      }
+      .word-pic {
+        font-size: 46px; line-height: 1; width: 66px; height: 66px;
+        display: flex; align-items: center; justify-content: center;
+        background: var(--chip); border: 2px dashed var(--line); border-radius: 18px;
+      }
+      .word-pic .letter-mini { font-size: 34px; font-weight: 800; color: var(--saffron); }
+      .word-text { text-align: left; }
+      .word-text .w1 { font-size: clamp(20px, 5.4vw, 24px); font-weight: 800; line-height: 1.2; }
+      .word-text .w2 { font-size: 15px; font-weight: 600; color: var(--ink-soft); }
+      .listen-btn {
+        display: inline-flex; align-items: center; gap: 8px;
+        min-height: 52px; padding: 10px 18px; border: none; border-radius: 999px;
+        background: var(--saffron); color: #fff; font-size: 18px; font-weight: 800;
+        box-shadow: 0 4px 0 var(--saffron-deep);
+      }
+      .listen-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--saffron-deep); }
+      .listen-btn svg { width: 22px; height: 22px; flex: none; }
+
+      .canvas-wrap {
+        position: relative;
+        margin: 14px auto 0;
+        width: min(100%, 430px);
+        aspect-ratio: 1 / 1;
+        background: var(--paper);
+        border: 3px dashed #f2b25c;
+        border-radius: 22px;
+        overflow: hidden;
+        touch-action: none;
+      }
+      .canvas-wrap canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+      #drawCanvas { touch-action: none; }
+      .trace-hint {
+        position: absolute; left: 0; right: 0; bottom: 8px; text-align: center;
+        font-size: 14px; font-weight: 700; color: #b07a35; pointer-events: none;
+      }
+
+      .progress {
+        height: 14px; border-radius: 999px; background: var(--chip);
+        border: 2px solid var(--line); margin: 14px auto 0; width: min(100%, 430px); overflow: hidden;
+      }
+      .progress > div {
+        height: 100%; width: 0%;
+        background: repeating-linear-gradient(45deg, var(--marigold) 0 12px, #ffc94d 12px 24px);
+        border-radius: 999px; transition: width 0.15s ease;
+      }
+
+      .stars-row { display: flex; justify-content: center; gap: 10px; margin-top: 12px; min-height: 44px; }
+      .stars-row svg { width: 42px; height: 42px; }
+      .stars-row .star-bg { fill: #ead9bd; }
+      .stars-row .star-fill { fill: var(--marigold); opacity: 0; transform-origin: center; }
+      .stars-row .won .star-fill { opacity: 1; animation: pop 0.45s ease both; }
+      .stars-row .won:nth-child(2) .star-fill { animation-delay: 0.15s; }
+      .stars-row .won:nth-child(3) .star-fill { animation-delay: 0.3s; }
+      @keyframes pop { 0% { transform: scale(0.2) rotate(-30deg); } 70% { transform: scale(1.25) rotate(8deg); } 100% { transform: scale(1) rotate(0); } }
+
+      .praise {
+        display: none; margin: 12px auto 0; width: min(100%, 430px);
+        background: #e7f8ec; border: 2px solid #9be2ab; color: #14632c;
+        border-radius: 16px; padding: 10px 14px; text-align: center;
+        font-size: clamp(19px, 5.2vw, 23px); font-weight: 800;
+      }
+      @media (prefers-color-scheme: dark) {
+        .praise { background: #12351c; border-color: #2f7a44; color: #a7f3c0; }
+      }
+      .praise.show { display: block; animation: pop 0.4s ease both; }
+
+      .controls { display: flex; gap: 10px; margin-top: 16px; }
+      .controls button {
+        min-height: 56px; border-radius: 16px; font-size: 18px; font-weight: 800;
+        border: 3px solid var(--line); background: var(--chip); color: var(--ink);
+        padding: 8px 10px; display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      }
+      .controls button svg { width: 20px; height: 20px; flex: none; }
+      .controls .prev-btn, .controls .clear-btn { flex: 0 0 auto; }
+      .controls .next-btn {
+        flex: 1; background: var(--leaf); border-color: var(--leaf); color: #fff;
+        font-size: 20px; box-shadow: 0 4px 0 var(--leaf-deep);
+      }
+      .controls .next-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--leaf-deep); }
+      .controls .next-btn.pulse { animation: pulseGlow 0.9s ease-in-out infinite alternate; }
+      @keyframes pulseGlow { from { transform: scale(1); } to { transform: scale(1.045); } }
+
+      /* Picker */
+      .picker { margin-top: 24px; }
+      .picker h2 { font-size: 21px; font-weight: 800; margin: 0 0 4px; color: var(--ink); }
+      .picker h3 {
+        font-size: 16px; font-weight: 800; color: var(--saffron-deep);
+        margin: 14px 0 8px;
+      }
+      .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(52px, 1fr)); gap: 8px; }
+      .grid button {
+        min-height: 52px; border-radius: 14px; position: relative;
+        border: 2px solid var(--line); background: var(--card); color: var(--ink);
+        font-size: 21px; font-weight: 800; font-family: inherit; padding: 4px 2px;
+      }
+      .grid button.current { background: var(--saffron); border-color: var(--saffron); color: #fff; }
+      .grid button.done { background: #e7f8ec; border-color: #9be2ab; color: #14632c; }
+      @media (prefers-color-scheme: dark) {
+        .grid button.done { background: #12351c; border-color: #2f7a44; color: #a7f3c0; }
+      }
+      .grid button.done::after {
+        content: "★"; position: absolute; top: -7px; right: -4px;
+        font-size: 15px; color: var(--marigold);
+        text-shadow: 0 1px 0 rgba(0,0,0,0.25);
+      }
+      .grid button.current.done { background: var(--saffron); color: #fff; }
+
+      footer {
+        text-align: center; margin-top: 30px; padding-top: 16px;
+        border-top: 2px dashed var(--line); color: var(--ink-soft);
+      }
+      footer .by { font-size: 18px; font-weight: 800; color: var(--ink); }
+      footer .brand { font-size: 14px; font-weight: 600; margin-top: 2px; }
+
+      #confettiCanvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+
+      @media (prefers-reduced-motion: reduce) {
+        .stars-row .won .star-fill, .praise.show, .controls .next-btn.pulse { animation: none; }
+        .progress > div { transition: none; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header class="top">
+        <h1>अक्षर <span class="en">Tracing Game</span></h1>
+        <p>उंगली से अक्षर बनाओ, आवाज़ सुनो और सितारे जीतो! — Trace the letter, hear its sound, win stars!</p>
+        <div class="star-bank" aria-live="polite">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#ffb020" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>
+          <span>मेरे सितारे: <span id="starCount">0</span></span>
+        </div>
+      </header>
+
+      <nav class="mode-tabs" aria-label="खेल चुनो">
+        <button type="button" id="tabHi" class="active">हिंदी वर्णमाला<small>Hindi Letters</small></button>
+        <button type="button" id="tabEn">English ABC<small>A to Z</small></button>
+      </nav>
+
+      <main class="stage" id="stage">
+        <div class="letter-head">
+          <div class="letter-name" id="letterName">अ</div>
+          <div class="word-row">
+            <div class="word-pic" id="wordPic" aria-hidden="true">🍎</div>
+            <div class="word-text">
+              <div class="w1" id="wordMain">अ से अनार</div>
+              <div class="w2" id="wordSub">Pomegranate</div>
+            </div>
+            <button type="button" class="listen-btn" id="listenBtn">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18.6V5.4L7.5 9.5H4z" fill="#fff"/><path d="M15.5 9.2a4 4 0 010 5.6M18 6.8a7.4 7.4 0 010 10.4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+              सुनो
+            </button>
+          </div>
+        </div>
+
+        <div class="canvas-wrap" id="canvasWrap">
+          <canvas id="guideCanvas"></canvas>
+          <canvas id="drawCanvas" aria-label="यहाँ उंगली से अक्षर बनाओ"></canvas>
+          <div class="trace-hint" id="traceHint">✏️ बिंदुओं वाले अक्षर पर उंगली घुमाओ</div>
+        </div>
+
+        <div class="progress" aria-hidden="true"><div id="progressFill"></div></div>
+
+        <div class="stars-row" id="starsRow" aria-hidden="true">
+          <svg viewBox="0 0 24 24"><path class="star-bg" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/><path class="star-fill" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>
+          <svg viewBox="0 0 24 24"><path class="star-bg" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/><path class="star-fill" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>
+          <svg viewBox="0 0 24 24"><path class="star-bg" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/><path class="star-fill" d="M12 2.6l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.5l-5.9 3.1 1.2-6.5L2.5 9.5l6.6-.9z"/></svg>
+        </div>
+
+        <div class="praise" id="praise" role="status"></div>
+
+        <div class="controls">
+          <button type="button" class="prev-btn" id="prevBtn" aria-label="पिछला अक्षर">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            पिछला
+          </button>
+          <button type="button" class="clear-btn" id="clearBtn" aria-label="फिर से बनाओ">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10a8 8 0 111.5 6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M4 4v6h6" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            फिर से
+          </button>
+          <button type="button" class="next-btn" id="nextBtn">
+            अगला अक्षर
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M9 5l7 7-7 7" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </button>
+        </div>
+
+        <canvas id="confettiCanvas"></canvas>
+      </main>
+
+      <section class="picker">
+        <h2>कोई भी अक्षर चुनो — Pick any letter</h2>
+        <div id="pickerGroups"></div>
+      </section>
+
+      <footer>
+        <div class="by">By Mahesh Kumar</div>
+        <div class="brand">Good Morning Kids — खेल-खेल में सीखो, रोज़ कुछ नया!</div>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ---------------- Data ---------------- */
+      var SWAR = [
+        { L: "अ", tr: "a",   w: "अनार",   en: "Pomegranate", pic: "" },
+        { L: "आ", tr: "aa",  w: "आम",     en: "Mango",       pic: "🥭" },
+        { L: "इ", tr: "i",   w: "इमली",   en: "Tamarind",    pic: "" },
+        { L: "ई", tr: "ee",  w: "ईख",     en: "Sugarcane",   pic: "" },
+        { L: "उ", tr: "u",   w: "उल्लू",  en: "Owl",         pic: "🦉" },
+        { L: "ऊ", tr: "oo",  w: "ऊन",     en: "Wool",        pic: "🧶" },
+        { L: "ऋ", tr: "ri",  w: "ऋषि",    en: "Sage",        pic: "🧘" },
+        { L: "ए", tr: "e",   w: "एक",     en: "One",         pic: "1️⃣" },
+        { L: "ऐ", tr: "ai",  w: "ऐनक",    en: "Glasses",     pic: "👓" },
+        { L: "ओ", tr: "o",   w: "ओखली",   en: "Mortar",      pic: "" },
+        { L: "औ", tr: "au",  w: "औषधि",   en: "Medicine",    pic: "💊" },
+        { L: "अं", tr: "an", w: "अंगूर",  en: "Grapes",      pic: "🍇" }
+      ];
+      var VYANJAN = [
+        { L: "क", tr: "ka",   w: "कबूतर",   en: "Pigeon",     pic: "🕊️" },
+        { L: "ख", tr: "kha",  w: "खरगोश",   en: "Rabbit",     pic: "🐰" },
+        { L: "ग", tr: "ga",   w: "गमला",    en: "Flower Pot", pic: "🪴" },
+        { L: "घ", tr: "gha",  w: "घड़ी",    en: "Clock",      pic: "⏰" },
+        { L: "ङ", tr: "nga",  w: "",        en: "",           pic: "" },
+        { L: "च", tr: "cha",  w: "चम्मच",   en: "Spoon",      pic: "🥄" },
+        { L: "छ", tr: "chha", w: "छाता",    en: "Umbrella",   pic: "🌂" },
+        { L: "ज", tr: "ja",   w: "जहाज़",   en: "Ship",       pic: "🚢" },
+        { L: "झ", tr: "jha",  w: "झंडा",    en: "Flag",       pic: "🚩" },
+        { L: "ञ", tr: "nya",  w: "",        en: "",           pic: "" },
+        { L: "ट", tr: "ta",   w: "टमाटर",   en: "Tomato",     pic: "🍅" },
+        { L: "ठ", tr: "tha",  w: "ठेला",    en: "Handcart",   pic: "" },
+        { L: "ड", tr: "da",   w: "डमरू",    en: "Damru Drum", pic: "🥁" },
+        { L: "ढ", tr: "dha",  w: "ढोलक",    en: "Dholak",     pic: "🪘" },
+        { L: "ण", tr: "na",   w: "",        en: "",           pic: "" },
+        { L: "त", tr: "ta",   w: "तरबूज़",  en: "Watermelon", pic: "🍉" },
+        { L: "थ", tr: "tha",  w: "थाली",    en: "Plate",      pic: "🍽️" },
+        { L: "द", tr: "da",   w: "दरवाज़ा", en: "Door",       pic: "🚪" },
+        { L: "ध", tr: "dha",  w: "धनुष",    en: "Bow",        pic: "🏹" },
+        { L: "न", tr: "na",   w: "नल",      en: "Tap",        pic: "🚰" },
+        { L: "प", tr: "pa",   w: "पतंग",    en: "Kite",       pic: "🪁" },
+        { L: "फ", tr: "pha",  w: "फल",      en: "Fruit",      pic: "🍊" },
+        { L: "ब", tr: "ba",   w: "बकरी",    en: "Goat",       pic: "🐐" },
+        { L: "भ", tr: "bha",  w: "भालू",    en: "Bear",       pic: "🐻" },
+        { L: "म", tr: "ma",   w: "मछली",    en: "Fish",       pic: "🐟" },
+        { L: "य", tr: "ya",   w: "यज्ञ",    en: "Yagya",      pic: "🔥" },
+        { L: "र", tr: "ra",   w: "रस्सी",   en: "Rope",       pic: "🪢" },
+        { L: "ल", tr: "la",   w: "लड्डू",   en: "Laddu",      pic: "🍬" },
+        { L: "व", tr: "va",   w: "वर्षा",   en: "Rain",       pic: "🌧️" },
+        { L: "श", tr: "sha",  w: "शेर",     en: "Lion",       pic: "🦁" },
+        { L: "ष", tr: "sha",  w: "षट्कोण",  en: "Hexagon",    pic: "" },
+        { L: "स", tr: "sa",   w: "सूरज",    en: "Sun",        pic: "🌞" },
+        { L: "ह", tr: "ha",   w: "हाथी",    en: "Elephant",   pic: "🐘" },
+        { L: "क्ष", tr: "ksha", w: "क्षत्रिय", en: "Warrior", pic: "🛡️" },
+        { L: "त्र", tr: "tra",  w: "त्रिशूल",  en: "Trident", pic: "🔱" },
+        { L: "ज्ञ", tr: "gya",  w: "ज्ञान",   en: "Knowledge", pic: "📖" }
+      ];
+      var EN = [
+        { L: "A", w: "Apple",     hi: "सेब",       pic: "🍎" },
+        { L: "B", w: "Ball",      hi: "गेंद",      pic: "⚽" },
+        { L: "C", w: "Cat",       hi: "बिल्ली",    pic: "🐱" },
+        { L: "D", w: "Dog",       hi: "कुत्ता",    pic: "🐶" },
+        { L: "E", w: "Elephant",  hi: "हाथी",      pic: "🐘" },
+        { L: "F", w: "Fish",      hi: "मछली",      pic: "🐟" },
+        { L: "G", w: "Grapes",    hi: "अंगूर",     pic: "🍇" },
+        { L: "H", w: "Hen",       hi: "मुर्गी",    pic: "🐔" },
+        { L: "I", w: "Ice Cream", hi: "आइसक्रीम",  pic: "🍦" },
+        { L: "J", w: "Jug",       hi: "जग",        pic: "🫙" },
+        { L: "K", w: "Kite",      hi: "पतंग",      pic: "🪁" },
+        { L: "L", w: "Lion",      hi: "शेर",       pic: "🦁" },
+        { L: "M", w: "Mango",     hi: "आम",        pic: "🥭" },
+        { L: "N", w: "Nest",      hi: "घोंसला",    pic: "🪺" },
+        { L: "O", w: "Orange",    hi: "संतरा",     pic: "🍊" },
+        { L: "P", w: "Parrot",    hi: "तोता",      pic: "🦜" },
+        { L: "Q", w: "Queen",     hi: "रानी",      pic: "👑" },
+        { L: "R", w: "Rabbit",    hi: "खरगोश",     pic: "🐰" },
+        { L: "S", w: "Sun",       hi: "सूरज",      pic: "🌞" },
+        { L: "T", w: "Tiger",     hi: "बाघ",       pic: "🐯" },
+        { L: "U", w: "Umbrella",  hi: "छाता",      pic: "☂️" },
+        { L: "V", w: "Van",       hi: "वैन",       pic: "🚐" },
+        { L: "W", w: "Watch",     hi: "घड़ी",      pic: "⌚" },
+        { L: "X", w: "Xylophone", hi: "ज़ाइलोफ़ोन", pic: "🎶" },
+        { L: "Y", w: "Yak",       hi: "याक",       pic: "🐂" },
+        { L: "Z", w: "Zebra",     hi: "ज़ेबरा",    pic: "🦓" }
+      ];
+      var PRAISE = [
+        "शाबाश! बहुत बढ़िया!",
+        "वाह! आप तो स्टार हो!",
+        "बहुत अच्छे! ऐसे ही आगे बढ़ो!",
+        "कमाल कर दिया! सुपर!",
+        "बहुत सुंदर बनाया! शाबाश!"
+      ];
+      var RAINBOW = ["#e03131", "#f97316", "#f5b301", "#2f9e44", "#1971c2", "#7048e8"];
+
+      /* ---------------- State ---------------- */
+      var mode = "hi"; // "hi" | "en"
+      var list = SWAR.concat(VYANJAN);
+      var idx = 0;
+      var done = { hi: {}, en: {} }; // letter -> true
+      var interacted = false;
+
+      /* ---------------- DOM ---------------- */
+      var $ = function (id) { return document.getElementById(id); };
+      var wrap = $("canvasWrap"), guideC = $("guideCanvas"), drawC = $("drawCanvas");
+      var gtx = guideC.getContext("2d"), dtx = drawC.getContext("2d");
+      var progressFill = $("progressFill"), praiseEl = $("praise");
+      var nextBtn = $("nextBtn");
+
+      /* ---------------- Speech ---------------- */
+      function speak(text, lang) {
+        if (!("speechSynthesis" in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = lang; u.rate = 0.82; u.pitch = 1.05;
+          var vs = window.speechSynthesis.getVoices();
+          var want = lang.slice(0, 2).toLowerCase();
+          for (var i = 0; i < vs.length; i++) {
+            if (vs[i].lang && vs[i].lang.toLowerCase().indexOf(want) === 0) { u.voice = vs[i]; break; }
+          }
+          window.speechSynthesis.speak(u);
+        } catch (e) { /* speech is a bonus, never break the game */ }
+      }
+      if ("speechSynthesis" in window) { window.speechSynthesis.getVoices(); }
+
+      function speakCurrent() {
+        var it = list[idx];
+        if (mode === "hi") {
+          speak(it.w ? (it.L + "! " + it.L + " से " + it.w + "।") : (it.L + "! यह अक्षर है " + it.L + "।"), "hi-IN");
+        } else {
+          speak(it.L + "! " + it.L + " for " + it.w + ".", "en-IN");
+        }
+      }
+
+      /* ---------------- Sound (little success chime) ---------------- */
+      var audioCtx = null;
+      function chime() {
+        try {
+          if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+          if (audioCtx.state === "suspended") audioCtx.resume();
+          var notes = [523.25, 659.25, 783.99, 1046.5];
+          notes.forEach(function (f, i) {
+            var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+            o.type = "triangle"; o.frequency.value = f;
+            var t = audioCtx.currentTime + i * 0.11;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(0.22, t + 0.03);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + 0.32);
+            o.connect(g); g.connect(audioCtx.destination);
+            o.start(t); o.stop(t + 0.36);
+          });
+        } catch (e) { /* silent if audio unavailable */ }
+      }
+
+      /* ---------------- Tracing engine ---------------- */
+      var size = 300, dpr = 1;
+      var points = [];       // target points inside the letter {x,y,hit}
+      var totalPts = 0, hitPts = 0;
+      var strokes = [];      // array of strokes; each stroke = [{x,y}...] in 0..1 coords
+      var drawing = false, lastPt = null, celebrated = false;
+      var THRESHOLD = 0.70;
+
+      function letterFont(px) { return "800 " + px + "px 'Baloo 2','Noto Sans Devanagari',sans-serif"; }
+
+      function fitFontPx(ctx, text) {
+        var px = size * 0.66;
+        ctx.font = letterFont(px);
+        var w = ctx.measureText(text).width;
+        var maxW = size * 0.8;
+        if (w > maxW) px = Math.floor(px * maxW / w);
+        return px;
+      }
+
+      function buildMask() {
+        var it = list[idx];
+        var off = document.createElement("canvas");
+        off.width = size * dpr; off.height = size * dpr;
+        var octx = off.getContext("2d");
+        octx.scale(dpr, dpr);
+        octx.font = letterFont(fitFontPx(octx, it.L));
+        octx.textAlign = "center"; octx.textBaseline = "middle";
+        octx.fillStyle = "#000";
+        octx.fillText(it.L, size / 2, size / 2 + size * 0.02);
+        var img = octx.getImageData(0, 0, off.width, off.height).data;
+        points = []; totalPts = 0; hitPts = 0;
+        var step = Math.max(5, Math.round(size / 62));
+        for (var y = step / 2; y < size; y += step) {
+          for (var x = step / 2; x < size; x += step) {
+            var px = Math.min(off.width - 1, Math.floor(x * dpr));
+            var py = Math.min(off.height - 1, Math.floor(y * dpr));
+            if (img[(py * off.width + px) * 4 + 3] > 110) {
+              points.push({ x: x, y: y, hit: false });
+              totalPts++;
+            }
+          }
+        }
+      }
+
+      function drawGuide() {
+        var it = list[idx];
+        gtx.clearRect(0, 0, size, size);
+        gtx.font = letterFont(fitFontPx(gtx, it.L));
+        gtx.textAlign = "center"; gtx.textBaseline = "middle";
+        var cx = size / 2, cy = size / 2 + size * 0.02;
+        gtx.fillStyle = "rgba(249,115,22,0.10)";
+        gtx.fillText(it.L, cx, cy);
+        gtx.lineWidth = Math.max(2, size * 0.008);
+        gtx.strokeStyle = "#e8930c";
+        gtx.setLineDash([size * 0.028, size * 0.022]);
+        gtx.strokeText(it.L, cx, cy);
+        gtx.setLineDash([]);
+        // dotted centre dots inside the letter so kids see where to colour
+        gtx.fillStyle = "rgba(232,147,12,0.35)";
+        var step = Math.max(5, Math.round(size / 62));
+        points.forEach(function (p, i) {
+          if (i % 3 === 0) {
+            gtx.beginPath();
+            gtx.arc(p.x, p.y, Math.max(1.4, step * 0.16), 0, Math.PI * 2);
+            gtx.fill();
+          }
+        });
+      }
+
+      function redrawStrokes() {
+        dtx.clearRect(0, 0, size, size);
+        dtx.lineCap = "round"; dtx.lineJoin = "round";
+        dtx.lineWidth = size * 0.105;
+        strokes.forEach(function (stroke, si) {
+          dtx.strokeStyle = RAINBOW[si % RAINBOW.length];
+          dtx.beginPath();
+          stroke.forEach(function (p, i) {
+            var x = p.x * size, y = p.y * size;
+            if (i === 0) dtx.moveTo(x, y); else dtx.lineTo(x, y);
+          });
+          if (stroke.length === 1) dtx.lineTo(stroke[0].x * size + 0.01, stroke[0].y * size + 0.01);
+          dtx.stroke();
+        });
+      }
+
+      function distToSeg(px, py, ax, ay, bx, by) {
+        var dx = bx - ax, dy = by - ay;
+        var len2 = dx * dx + dy * dy;
+        var t = len2 ? ((px - ax) * dx + (py - ay) * dy) / len2 : 0;
+        t = Math.max(0, Math.min(1, t));
+        var cx = ax + t * dx, cy = ay + t * dy;
+        var ex = px - cx, ey = py - cy;
+        return Math.sqrt(ex * ex + ey * ey);
+      }
+
+      function checkSegment(ax, ay, bx, by) {
+        var r = size * 0.105 * 0.62;
+        var minX = Math.min(ax, bx) - r, maxX = Math.max(ax, bx) + r;
+        var minY = Math.min(ay, by) - r, maxY = Math.max(ay, by) + r;
+        for (var i = 0; i < points.length; i++) {
+          var p = points[i];
+          if (p.hit || p.x < minX || p.x > maxX || p.y < minY || p.y > maxY) continue;
+          if (distToSeg(p.x, p.y, ax, ay, bx, by) <= r) { p.hit = true; hitPts++; }
+        }
+        var pct = totalPts ? hitPts / totalPts : 0;
+        progressFill.style.width = Math.round(pct * 100) + "%";
+        if (pct >= THRESHOLD && !celebrated) onComplete();
+      }
+
+      function setupCanvas() {
+        var rect = wrap.getBoundingClientRect();
+        size = Math.max(220, Math.floor(rect.width));
+        dpr = Math.min(2.5, window.devicePixelRatio || 1);
+        [guideC, drawC].forEach(function (c) {
+          c.width = size * dpr; c.height = size * dpr;
+        });
+        gtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        dtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        buildMask();
+        drawGuide();
+        redrawStrokes();
+        // recompute coverage from existing strokes (after resize)
+        hitPts = 0;
+        points.forEach(function (p) { p.hit = false; });
+        strokes.forEach(function (stroke) {
+          for (var i = 1; i < stroke.length; i++) {
+            checkSegment(stroke[i - 1].x * size, stroke[i - 1].y * size, stroke[i].x * size, stroke[i].y * size);
+          }
+          if (stroke.length === 1) checkSegment(stroke[0].x * size, stroke[0].y * size, stroke[0].x * size + 0.01, stroke[0].y * size + 0.01);
+        });
+        if (!strokes.length) progressFill.style.width = "0%";
+      }
+
+      function evtPos(e) {
+        var r = drawC.getBoundingClientRect();
+        return { x: (e.clientX - r.left) / r.width, y: (e.clientY - r.top) / r.height };
+      }
+
+      drawC.addEventListener("pointerdown", function (e) {
+        e.preventDefault();
+        interacted = true;
+        drawing = true;
+        try { drawC.setPointerCapture(e.pointerId); } catch (err) {}
+        var p = evtPos(e);
+        strokes.push([p]);
+        lastPt = p;
+        redrawStrokes();
+        checkSegment(p.x * size, p.y * size, p.x * size + 0.01, p.y * size + 0.01);
+      });
+      drawC.addEventListener("pointermove", function (e) {
+        if (!drawing) return;
+        e.preventDefault();
+        var p = evtPos(e);
+        var stroke = strokes[strokes.length - 1];
+        stroke.push(p);
+        // draw just the new segment for smoothness
+        dtx.lineCap = "round"; dtx.lineJoin = "round";
+        dtx.lineWidth = size * 0.105;
+        dtx.strokeStyle = RAINBOW[(strokes.length - 1) % RAINBOW.length];
+        dtx.beginPath();
+        dtx.moveTo(lastPt.x * size, lastPt.y * size);
+        dtx.lineTo(p.x * size, p.y * size);
+        dtx.stroke();
+        checkSegment(lastPt.x * size, lastPt.y * size, p.x * size, p.y * size);
+        lastPt = p;
+      });
+      function endStroke() { drawing = false; lastPt = null; }
+      drawC.addEventListener("pointerup", endStroke);
+      drawC.addEventListener("pointercancel", endStroke);
+
+      /* ---------------- Confetti ---------------- */
+      var confettiC = $("confettiCanvas"), cfx = confettiC.getContext("2d");
+      var confettiParts = [], confettiRunning = false;
+      function confetti() {
+        if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        var stage = $("stage");
+        confettiC.width = stage.clientWidth; confettiC.height = stage.clientHeight;
+        confettiParts = [];
+        for (var i = 0; i < 90; i++) {
+          confettiParts.push({
+            x: Math.random() * confettiC.width,
+            y: -20 - Math.random() * confettiC.height * 0.35,
+            w: 6 + Math.random() * 7, h: 8 + Math.random() * 8,
+            vy: 2.2 + Math.random() * 3.2, vx: -1.2 + Math.random() * 2.4,
+            rot: Math.random() * Math.PI, vr: -0.12 + Math.random() * 0.24,
+            color: RAINBOW[i % RAINBOW.length]
+          });
+        }
+        if (!confettiRunning) { confettiRunning = true; requestAnimationFrame(confettiTick); }
+      }
+      function confettiTick() {
+        cfx.clearRect(0, 0, confettiC.width, confettiC.height);
+        var alive = false;
+        confettiParts.forEach(function (p) {
+          p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+          if (p.y < confettiC.height + 24) alive = true;
+          cfx.save(); cfx.translate(p.x, p.y); cfx.rotate(p.rot);
+          cfx.fillStyle = p.color; cfx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+          cfx.restore();
+        });
+        if (alive) requestAnimationFrame(confettiTick);
+        else { confettiRunning = false; cfx.clearRect(0, 0, confettiC.width, confettiC.height); }
+      }
+
+      /* ---------------- Completion ---------------- */
+      function onComplete() {
+        celebrated = true;
+        var it = list[idx];
+        var firstTime = !done[mode][it.L];
+        done[mode][it.L] = true;
+        // stars fill
+        var stars = $("starsRow").children;
+        for (var i = 0; i < stars.length; i++) stars[i].classList.add("won");
+        // praise
+        var msg = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+        praiseEl.textContent = "🎉 " + msg;
+        praiseEl.classList.add("show");
+        nextBtn.classList.add("pulse");
+        chime();
+        confetti();
+        if (firstTime) updateStarBank();
+        renderPicker();
+        if (mode === "hi") {
+          speak(msg + " " + it.L + (it.w ? " से " + it.w + "।" : "।"), "hi-IN");
+        } else {
+          speak(msg + " " + it.L + " for " + it.w + ".", "hi-IN");
+        }
+      }
+
+      function totalStars() {
+        var n = 0, k;
+        for (k in done.hi) if (done.hi[k]) n++;
+        for (k in done.en) if (done.en[k]) n++;
+        return n * 3;
+      }
+      function updateStarBank() { $("starCount").textContent = totalStars(); }
+
+      /* ---------------- Letter loading / UI ---------------- */
+      function loadLetter(i, speakIt) {
+        idx = (i + list.length) % list.length;
+        var it = list[idx];
+        celebrated = false;
+        strokes = [];
+        praiseEl.classList.remove("show");
+        nextBtn.classList.remove("pulse");
+        var stars = $("starsRow").children;
+        for (var s = 0; s < stars.length; s++) stars[s].classList.remove("won");
+        if (mode === "hi") {
+          $("letterName").innerHTML = "";
+          $("letterName").appendChild(document.createTextNode("अक्षर: " + it.L + "  "));
+          var tr = document.createElement("span");
+          tr.className = "tr"; tr.textContent = "(" + it.tr + ")";
+          $("letterName").appendChild(tr);
+          $("wordMain").textContent = it.w ? (it.L + " से " + it.w) : it.L;
+          $("wordSub").textContent = it.w ? it.en : "इस अक्षर से शब्द शुरू नहीं होता — फिर भी इसे बनाना सीखो!";
+        } else {
+          $("letterName").textContent = "Letter: " + it.L;
+          $("wordMain").textContent = it.L + " for " + it.w;
+          $("wordSub").textContent = it.hi;
+        }
+        if (it.pic) {
+          $("wordPic").textContent = it.pic;
+        } else {
+          $("wordPic").innerHTML = "";
+          var mini = document.createElement("span");
+          mini.className = "letter-mini"; mini.textContent = it.L;
+          $("wordPic").appendChild(mini);
+        }
+        if (done[mode][it.L]) {
+          for (var j = 0; j < stars.length; j++) stars[j].classList.add("won");
+          celebrated = true; // already earned; tracing again is just practice
+        }
+        setupCanvas();
+        progressFill.style.width = done[mode][it.L] ? "100%" : "0%";
+        renderPicker();
+        if (speakIt && interacted) speakCurrent();
+      }
+
+      function renderPicker() {
+        var host = $("pickerGroups");
+        host.innerHTML = "";
+        var groups;
+        if (mode === "hi") {
+          groups = [
+            { title: "स्वर — Vowels", items: SWAR, offset: 0 },
+            { title: "व्यंजन — Consonants", items: VYANJAN, offset: SWAR.length }
+          ];
+        } else {
+          groups = [{ title: "A — Z", items: EN, offset: 0 }];
+        }
+        groups.forEach(function (g) {
+          var h = document.createElement("h3");
+          h.textContent = g.title;
+          host.appendChild(h);
+          var grid = document.createElement("div");
+          grid.className = "grid";
+          g.items.forEach(function (item, k) {
+            var b = document.createElement("button");
+            b.type = "button";
+            b.textContent = item.L;
+            b.setAttribute("aria-label", "अक्षर " + item.L);
+            if (done[mode][item.L]) b.classList.add("done");
+            if (g.offset + k === idx) b.classList.add("current");
+            b.addEventListener("click", function () {
+              interacted = true;
+              loadLetter(g.offset + k, true);
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            });
+            grid.appendChild(b);
+          });
+          host.appendChild(grid);
+        });
+      }
+
+      function setMode(m) {
+        mode = m;
+        list = m === "hi" ? SWAR.concat(VYANJAN) : EN;
+        $("tabHi").classList.toggle("active", m === "hi");
+        $("tabEn").classList.toggle("active", m === "en");
+        loadLetter(0, interacted);
+      }
+
+      /* ---------------- Controls ---------------- */
+      $("tabHi").addEventListener("click", function () { interacted = true; setMode("hi"); });
+      $("tabEn").addEventListener("click", function () { interacted = true; setMode("en"); });
+      $("nextBtn").addEventListener("click", function () { interacted = true; loadLetter(idx + 1, true); });
+      $("prevBtn").addEventListener("click", function () { interacted = true; loadLetter(idx - 1, true); });
+      $("clearBtn").addEventListener("click", function () {
+        strokes = [];
+        celebrated = done[mode][list[idx].L] ? true : false;
+        hitPts = 0;
+        points.forEach(function (p) { p.hit = false; });
+        progressFill.style.width = done[mode][list[idx].L] ? "100%" : "0%";
+        praiseEl.classList.remove("show");
+        nextBtn.classList.remove("pulse");
+        redrawStrokes();
+      });
+      $("listenBtn").addEventListener("click", function () { interacted = true; speakCurrent(); });
+      $("wordPic").addEventListener("click", function () { interacted = true; speakCurrent(); });
+
+      var resizeTimer = null;
+      window.addEventListener("resize", function () {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(setupCanvas, 180);
+      });
+
+      /* ---------------- Init ---------------- */
+      function init() { loadLetter(0, false); updateStarBank(); }
+      if (document.fonts && document.fonts.load) {
+        var ready = Promise.race([
+          document.fonts.load("800 100px 'Baloo 2'"),
+          new Promise(function (res) { setTimeout(res, 1200); })
+        ]);
+        ready.then(init).catch(init);
+      } else {
+        init();
+      }
+    </script>
+  <div style="text-align:center;padding:14px 10px;background:#fff3e0;border-top:2px solid #ff9800;font-family:sans-serif;font-size:15px;">🎁 <a href="https://t.me/GoodMorningKidsBot" target="_blank" rel="noopener" style="color:#e65100;font-weight:700;">Good Morning Kids Printable Pack (20 pages) — sirf ₹199, yahan se lo!</a></div>
+<!-- Adsterra ads (GitHub Pages site 6231775) -->
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/f2aab14137246b166ffab0c2f48eb225"></script>
+<div id="container-f2aab14137246b166ffab0c2f48eb225"></div>
+<script data-cfasync="false" src="https://bauval.org/14/b26c99f8ab4002c619dc2e982f8e61aa"></script>
+</body>
+</html>

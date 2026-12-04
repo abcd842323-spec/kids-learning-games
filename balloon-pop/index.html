@@ -1,0 +1,865 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>गुब्बारा फोड़ो — Balloon Pop Learning Game</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      button, [role="button"] { min-height: 2.75rem; }
+
+      :root {
+        --ink: #3d2c14;
+        --ink-soft: #6b543a;
+        --paper: #fff8ec;
+        --card: #ffffff;
+        --saffron: #f59e0b;
+        --saffron-deep: #d97706;
+        --marigold: #fbbf24;
+        --leaf: #22a06b;
+        --berry: #e05260;
+        --sky-top: #8ed8ff;
+        --sky-mid: #cdeffd;
+        --sky-bottom: #fff3d6;
+        --cloud: rgba(255,255,255,.92);
+        --banner: #fff3d1;
+        --banner-edge: #f5b942;
+        --shadow: 0 6px 0 rgba(146, 90, 16, .25);
+        --page-bg: #fdeec9;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --ink: #fdf3df;
+          --ink-soft: #e8d5ae;
+          --paper: #241a0e;
+          --card: #33240f;
+          --sky-top: #1c2f5e;
+          --sky-mid: #274b7a;
+          --sky-bottom: #4a3a63;
+          --cloud: rgba(255,255,255,.16);
+          --banner: #3a2a10;
+          --banner-edge: #b97e1e;
+          --shadow: 0 6px 0 rgba(0,0,0,.4);
+          --page-bg: #171008;
+        }
+      }
+
+      * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        font-family: "Baloo 2", "Segoe UI", system-ui, sans-serif;
+        background: var(--page-bg);
+        color: var(--ink);
+        overflow-x: hidden;
+      }
+
+      .app {
+        max-width: 560px;
+        margin: 0 auto;
+        min-height: 100dvh;
+        display: flex;
+        flex-direction: column;
+        padding: 10px 12px calc(10px + env(safe-area-inset-bottom));
+        gap: 10px;
+      }
+
+      /* ---------- HUD ---------- */
+      .hud {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .hud .pill {
+        background: var(--card);
+        border: 3px solid var(--banner-edge);
+        border-radius: 999px;
+        padding: 4px 14px;
+        font-weight: 800;
+        font-size: 1.05rem;
+        line-height: 1.2;
+        box-shadow: var(--shadow);
+        white-space: nowrap;
+      }
+      .hud .pill small { display: block; font-size: .62rem; font-weight: 700; color: var(--ink-soft); letter-spacing: .04em; }
+      .hud .spacer { flex: 1; }
+      .icon-btn {
+        width: 48px; height: 48px; min-height: 48px;
+        border-radius: 50%;
+        border: 3px solid var(--banner-edge);
+        background: var(--card);
+        box-shadow: var(--shadow);
+        display: grid; place-items: center;
+        cursor: pointer; padding: 0;
+        color: var(--ink);
+      }
+      .icon-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+      .icon-btn svg { width: 24px; height: 24px; }
+      .stars-pill { color: #b97e1e; }
+      .stars-pill .star-on { color: var(--saffron); }
+      @media (prefers-color-scheme: dark) { .stars-pill { color: #8a6a2f; } .stars-pill .star-on { color: var(--marigold); } }
+
+      /* ---------- Question banner ---------- */
+      .question {
+        background: var(--banner);
+        border: 3px solid var(--banner-edge);
+        border-radius: 22px;
+        box-shadow: var(--shadow);
+        padding: 10px 14px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+      }
+      .question .q-text { flex: 1; text-align: center; }
+      .question .q-hi { font-size: clamp(1.45rem, 6vw, 2rem); font-weight: 800; line-height: 1.15; }
+      .question .q-hi .target { color: var(--saffron-deep); font-size: 1.25em; }
+      @media (prefers-color-scheme: dark) { .question .q-hi .target { color: var(--marigold); } }
+      .question .q-en { font-size: .95rem; font-weight: 600; color: var(--ink-soft); }
+      .dots { display: flex; gap: 5px; justify-content: center; margin-top: 2px; }
+      .dots i { width: 11px; height: 11px; border-radius: 50%; background: var(--banner-edge); opacity: .35; }
+      .dots i.done { opacity: 1; background: var(--leaf); }
+      .dots i.now { opacity: 1; background: var(--saffron); transform: scale(1.25); }
+
+      /* ---------- Sky / play area ---------- */
+      .sky {
+        position: relative;
+        flex: 1;
+        min-height: 340px;
+        border-radius: 26px;
+        overflow: hidden;
+        background: linear-gradient(180deg, var(--sky-top) 0%, var(--sky-mid) 55%, var(--sky-bottom) 100%);
+        border: 3px solid rgba(255,255,255,.5);
+        box-shadow: inset 0 0 0 3px rgba(245,158,11,.15), var(--shadow);
+        touch-action: manipulation;
+        user-select: none;
+        -webkit-user-select: none;
+      }
+      .sun {
+        position: absolute; top: 16px; right: 18px; width: 74px; height: 74px;
+        border-radius: 50%;
+        background: radial-gradient(circle at 40% 40%, #fff3b0, #ffd23e 60%, #ffb703);
+        box-shadow: 0 0 34px 8px rgba(255, 210, 63, .55);
+        pointer-events: none;
+      }
+      @media (prefers-color-scheme: dark) {
+        .sun { background: radial-gradient(circle at 40% 40%, #fdf6d8, #e8e3c8 60%, #cfc9a8); box-shadow: 0 0 26px 6px rgba(240,238,210,.35); width: 58px; height: 58px; }
+      }
+      .cloud {
+        position: absolute; pointer-events: none;
+        background: var(--cloud); border-radius: 999px;
+        animation: drift linear infinite;
+      }
+      .cloud::before, .cloud::after {
+        content: ""; position: absolute; background: inherit; border-radius: 50%;
+      }
+      .cloud::before { width: 55%; height: 190%; left: 14%; top: -95%; }
+      .cloud::after { width: 38%; height: 130%; right: 12%; top: -60%; }
+      @keyframes drift { from { transform: translateX(-30%); } to { transform: translateX(30%); } }
+
+      .ground {
+        position: absolute; left: 0; right: 0; bottom: 0; height: 34px; pointer-events: none;
+        background:
+          radial-gradient(ellipse 90px 26px at 12% 100%, #57b25e 60%, transparent 61%),
+          radial-gradient(ellipse 130px 30px at 55% 100%, #4aa653 60%, transparent 61%),
+          radial-gradient(ellipse 100px 26px at 92% 100%, #57b25e 60%, transparent 61%),
+          linear-gradient(180deg, transparent 30%, rgba(74,166,83,.55));
+      }
+      @media (prefers-color-scheme: dark) { .ground { filter: brightness(.45); } }
+
+      /* ---------- Balloons ---------- */
+      .balloon {
+        position: absolute;
+        width: 96px; height: 128px;
+        margin-left: -48px;
+        cursor: pointer;
+        background: none; border: none; padding: 0;
+        will-change: transform;
+        filter: drop-shadow(0 8px 8px rgba(60,40,0,.18));
+      }
+      .balloon svg { width: 100%; height: 100%; display: block; pointer-events: none; }
+      .balloon .b-label {
+        font-family: "Baloo 2", sans-serif;
+        font-weight: 800;
+        fill: #ffffff;
+        text-anchor: middle;
+        paint-order: stroke;
+        stroke: rgba(0,0,0,.22);
+        stroke-width: 4px;
+        stroke-linejoin: round;
+      }
+      .particle {
+        position: absolute; width: 10px; height: 10px; border-radius: 50%;
+        pointer-events: none; z-index: 30;
+      }
+      .confetti-bit {
+        position: absolute; top: -14px; width: 10px; height: 15px;
+        pointer-events: none; z-index: 40; border-radius: 2px;
+      }
+
+      .praise {
+        position: absolute; left: 50%; top: 34%;
+        transform: translate(-50%, -50%) scale(.6);
+        font-size: clamp(1.7rem, 8vw, 2.6rem);
+        font-weight: 800; color: #fff;
+        text-shadow: 0 3px 0 rgba(0,0,0,.25), 0 0 22px rgba(255,180,0,.7);
+        opacity: 0; pointer-events: none; z-index: 35;
+        text-align: center; white-space: nowrap;
+      }
+      .praise.show { animation: praise-pop 1s ease forwards; }
+      @keyframes praise-pop {
+        0% { opacity: 0; transform: translate(-50%,-50%) scale(.5) rotate(-4deg); }
+        18% { opacity: 1; transform: translate(-50%,-50%) scale(1.12) rotate(2deg); }
+        30% { transform: translate(-50%,-50%) scale(1); }
+        78% { opacity: 1; }
+        100% { opacity: 0; transform: translate(-50%,-62%) scale(1); }
+      }
+
+      /* ---------- Screens (start / round / finish) ---------- */
+      .screen {
+        position: absolute; inset: 0; z-index: 50;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 12px; text-align: center; padding: 20px;
+        background: linear-gradient(180deg, rgba(255,248,236,.88), rgba(255,236,190,.94));
+      }
+      @media (prefers-color-scheme: dark) {
+        .screen { background: linear-gradient(180deg, rgba(30,22,10,.9), rgba(46,32,12,.94)); }
+      }
+      .screen[hidden] { display: none; }
+      .screen h1 {
+        margin: 0; font-size: clamp(2rem, 9vw, 3rem); font-weight: 800; line-height: 1.1;
+        color: var(--saffron-deep);
+      }
+      @media (prefers-color-scheme: dark) { .screen h1 { color: var(--marigold); } }
+      .screen .sub { font-size: 1.15rem; font-weight: 700; color: var(--ink); margin: 0; }
+      .screen .sub-en { font-size: .95rem; font-weight: 600; color: var(--ink-soft); margin: 0; }
+      .hero-balloons { display: flex; gap: 6px; align-items: flex-end; }
+      .hero-balloons svg { width: 62px; height: 84px; animation: bob 2.4s ease-in-out infinite; }
+      .hero-balloons svg:nth-child(2) { width: 78px; height: 104px; animation-delay: .35s; }
+      .hero-balloons svg:nth-child(3) { animation-delay: .7s; }
+      @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-11px); } }
+
+      .mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; max-width: 400px; }
+      .mode-btn {
+        border: 3px solid var(--banner-edge);
+        background: var(--card);
+        border-radius: 18px;
+        box-shadow: var(--shadow);
+        padding: 12px 8px;
+        font-family: inherit; font-weight: 800; font-size: 1.2rem; color: var(--ink);
+        cursor: pointer; line-height: 1.2;
+      }
+      .mode-btn small { display: block; font-size: .8rem; font-weight: 700; color: var(--ink-soft); }
+      .mode-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 rgba(0,0,0,.2); }
+      .mode-btn .chip { display: inline-block; width: 30px; height: 30px; border-radius: 50%; vertical-align: -8px; margin-right: 6px; border: 2px solid rgba(0,0,0,.15); }
+
+      .big-btn {
+        border: none; cursor: pointer;
+        font-family: inherit; font-weight: 800;
+        font-size: 1.45rem; color: #fff;
+        background: linear-gradient(180deg, #ffb020, var(--saffron-deep));
+        padding: 14px 38px; border-radius: 999px;
+        box-shadow: 0 7px 0 #9a6206, 0 12px 22px rgba(217,119,6,.35);
+      }
+      .big-btn:active { transform: translateY(4px); box-shadow: 0 3px 0 #9a6206; }
+      .big-btn.green { background: linear-gradient(180deg, #34c07c, #1d8a52); box-shadow: 0 7px 0 #14663c, 0 12px 22px rgba(29,138,82,.35); }
+      .big-btn.green:active { box-shadow: 0 3px 0 #14663c; }
+
+      .big-stars { font-size: 3rem; line-height: 1; letter-spacing: 6px; }
+      .big-stars .off { opacity: .22; filter: grayscale(1); }
+      .final-score { font-size: 1.5rem; font-weight: 800; }
+      .trophy { width: 92px; height: 92px; }
+
+      footer {
+        text-align: center;
+        font-weight: 700;
+        color: var(--ink-soft);
+        font-size: .95rem;
+        padding: 2px 0 4px;
+      }
+      footer b { color: var(--saffron-deep); }
+      @media (prefers-color-scheme: dark) { footer b { color: var(--marigold); } }
+
+      .feedback {
+        min-height: 1.6rem; text-align: center;
+        font-weight: 800; font-size: 1.15rem; color: var(--ink);
+      }
+      .feedback.good { color: var(--leaf); }
+      .feedback.try { color: var(--berry); }
+
+      @media (prefers-reduced-motion: reduce) {
+        .cloud, .hero-balloons svg { animation: none; }
+        .praise.show { animation-duration: .01s; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="app">
+      <!-- HUD -->
+      <div class="hud">
+        <div class="pill"><small>राउंड · ROUND</small><span id="hud-round">1 / 3</span></div>
+        <div class="pill stars-pill" aria-label="सितारे"><small>सितारे · STARS</small><span id="hud-stars">★ 0 / 15</span></div>
+        <div class="spacer"></div>
+        <div class="pill"><small>अंक · SCORE</small><span id="hud-score">0</span></div>
+        <button class="icon-btn" id="btn-sound" aria-label="आवाज़ चालू / बंद">
+          <svg id="ico-sound-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a9 9 0 0 1 0 12"/></svg>
+          <svg id="ico-sound-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><line x1="16" y1="9" x2="22" y2="15"/><line x1="22" y1="9" x2="16" y2="15"/></svg>
+        </button>
+        <button class="icon-btn" id="btn-home" aria-label="होम · Home">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10"/></svg>
+        </button>
+      </div>
+
+      <!-- Question -->
+      <div class="question">
+        <div class="q-text">
+          <div class="q-hi" id="q-hi">गुब्बारा फोड़ो!</div>
+          <div class="q-en" id="q-en">Pop the right balloon!</div>
+          <div class="dots" id="q-dots" aria-hidden="true"></div>
+        </div>
+        <button class="icon-btn" id="btn-listen" aria-label="सवाल सुनो · Hear the question">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M18.2 6a9 9 0 0 1 0 12"/></svg>
+        </button>
+      </div>
+
+      <!-- Sky -->
+      <div class="sky" id="sky">
+        <div class="sun"></div>
+        <div class="cloud" style="width:92px;height:26px;top:34px;left:6%;animation-duration:26s"></div>
+        <div class="cloud" style="width:64px;height:20px;top:96px;left:58%;animation-duration:34s"></div>
+        <div class="cloud" style="width:78px;height:23px;top:150px;left:22%;animation-duration:30s"></div>
+        <div class="ground"></div>
+        <div class="praise" id="praise" aria-hidden="true"></div>
+
+        <!-- Start screen -->
+        <div class="screen" id="screen-start">
+          <div class="hero-balloons" aria-hidden="true">
+            <svg viewBox="0 0 100 130"><ellipse cx="50" cy="44" rx="38" ry="43" fill="#e05260"/><ellipse cx="36" cy="30" rx="11" ry="17" fill="rgba(255,255,255,.45)"/><polygon points="44,85 56,85 50,96" fill="#b93a47"/><path d="M50 96 q6 10 0 18 q-6 8 0 14" stroke="#8a6d3b" stroke-width="2.5" fill="none"/></svg>
+            <svg viewBox="0 0 100 130"><ellipse cx="50" cy="44" rx="38" ry="43" fill="#f59e0b"/><ellipse cx="36" cy="30" rx="11" ry="17" fill="rgba(255,255,255,.45)"/><polygon points="44,85 56,85 50,96" fill="#c77400"/><path d="M50 96 q6 10 0 18 q-6 8 0 14" stroke="#8a6d3b" stroke-width="2.5" fill="none"/><text x="50" y="58" font-size="34" font-weight="800" fill="#fff" text-anchor="middle" font-family="Baloo 2, sans-serif">A</text></svg>
+            <svg viewBox="0 0 100 130"><ellipse cx="50" cy="44" rx="38" ry="43" fill="#3e9bdc"/><ellipse cx="36" cy="30" rx="11" ry="17" fill="rgba(255,255,255,.45)"/><polygon points="44,85 56,85 50,96" fill="#2b78ad"/><path d="M50 96 q6 10 0 18 q-6 8 0 14" stroke="#8a6d3b" stroke-width="2.5" fill="none"/></svg>
+          </div>
+          <h1>गुब्बारा फोड़ो,<br />खेल-खेल में सीखो!</h1>
+          <p class="sub">सही गुब्बारा फोड़ो — अंक और सितारे जीतो!</p>
+          <p class="sub-en">Pop the right balloon — learn letters, numbers &amp; colours!</p>
+          <div class="mode-grid">
+            <button class="mode-btn" data-mode="letters">अक्षर<small>ABC · अ आ इ</small></button>
+            <button class="mode-btn" data-mode="numbers">गिनती<small>1 · 2 · 3 Numbers</small></button>
+            <button class="mode-btn" data-mode="colors"><span class="chip" style="background: conic-gradient(#e05260 0 33%, #3e9bdc 0 66%, #f5c81e 0)"></span>रंग<small>Colours</small></button>
+            <button class="mode-btn" data-mode="mixed">सब मिला के<small>Mixed — सब कुछ!</small></button>
+          </div>
+          <p class="sub-en">उम्र 3–5 साल के बच्चों के लिए · For ages 3–5 (bade bhi khel sakte hain!)</p>
+        </div>
+
+        <!-- Round screen -->
+        <div class="screen" id="screen-round" hidden>
+          <h1 id="round-title">राउंड 2</h1>
+          <p class="sub" id="round-sub">गुब्बारे अब थोड़े तेज़ उड़ेंगे!</p>
+          <p class="sub-en" id="round-sub-en">Balloons fly a little faster now!</p>
+          <div class="big-stars" id="round-stars">★★★</div>
+          <button class="big-btn green" id="btn-next-round">शुरू करो ▶</button>
+        </div>
+
+        <!-- Finish screen -->
+        <div class="screen" id="screen-finish" hidden>
+          <svg class="trophy" viewBox="0 0 100 100" aria-hidden="true"><path d="M28 12h44v22c0 13-10 22-22 22S28 47 28 34z" fill="#f5b81e"/><path d="M28 18H14c0 12 6 18 16 19M72 18h14c0 12-6 18-16 19" fill="none" stroke="#f5b81e" stroke-width="7"/><rect x="44" y="56" width="12" height="12" fill="#d99a06"/><rect x="32" y="68" width="36" height="9" rx="3" fill="#b97e1e"/><path d="M50 24l3.2 6.6 7.3 1-5.3 5.1 1.3 7.2L50 40.4l-6.5 3.5 1.3-7.2-5.3-5.1 7.3-1z" fill="#fff3c4"/></svg>
+          <h1>खेल ख़त्म!</h1>
+          <div class="big-stars" id="final-stars">★★★</div>
+          <p class="final-score" id="final-score">कुल अंक: 0</p>
+          <p class="sub" id="final-msg">बहुत बढ़िया खेले!</p>
+          <button class="big-btn" id="btn-again">फिर से खेलो ↻</button>
+          <button class="big-btn green" id="btn-change-mode">दूसरा खेल चुनो</button>
+        </div>
+      </div>
+
+      <div class="feedback" id="feedback" aria-live="polite">कोई एक खेल चुनो और शुरू करो!</div>
+
+      <footer>Good Morning Kids · <b>By Mahesh Kumar</b></footer>
+    </div>
+
+    <script>
+      "use strict";
+
+      /* ================= Data ================= */
+      var EN_LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("");
+      var HI_LETTERS = ["अ","आ","इ","ई","उ","ऊ","ए","ऐ","ओ","औ","क","ख","ग","घ","च","छ","ज","झ","ट","ठ","ड","ढ","त","थ","द","ध","न","प","फ","ब","भ","म","य","र","ल","व","श","ष","स","ह"];
+      var NUMBERS = [];
+      for (var n = 1; n <= 20; n++) NUMBERS.push(String(n));
+      var COLORS = [
+        { hi: "लाल",  en: "Red",    hex: "#e05260", dark: "#b93a47" },
+        { hi: "नीला", en: "Blue",   hex: "#3e9bdc", dark: "#2b78ad" },
+        { hi: "हरा",  en: "Green",  hex: "#43b04c", dark: "#2f8438" },
+        { hi: "पीला", en: "Yellow", hex: "#f5c81e", dark: "#c79a08" },
+        { hi: "नारंगी", en: "Orange", hex: "#f5852a", dark: "#c4641a" },
+        { hi: "गुलाबी", en: "Pink",  hex: "#f278b5", dark: "#c4528d" },
+        { hi: "बैंगनी", en: "Purple", hex: "#8b5cc7", dark: "#6a419e" },
+        { hi: "भूरा", en: "Brown",  hex: "#9c6642", dark: "#77502f" }
+      ];
+      var BALLOON_SKINS = [
+        { hex: "#e05260", dark: "#b93a47" }, { hex: "#3e9bdc", dark: "#2b78ad" },
+        { hex: "#43b04c", dark: "#2f8438" }, { hex: "#f5852a", dark: "#c4641a" },
+        { hex: "#f278b5", dark: "#c4528d" }, { hex: "#8b5cc7", dark: "#6a419e" },
+        { hex: "#17a2a2", dark: "#0f7474" }, { hex: "#f5b81e", dark: "#c78f06" }
+      ];
+      var PRAISE = [
+        ["शाबाश!", "Shabash!"], ["बहुत बढ़िया!", "Very good!"], ["वाह! सही जवाब!", "Wow, correct!"],
+        ["ज़बरदस्त!", "Superb!"], ["कमाल कर दिया!", "Amazing!"], ["एकदम सही!", "Exactly right!"]
+      ];
+      var ROUNDS = [
+        { speed: 30, count: 5 },
+        { speed: 46, count: 5 },
+        { speed: 64, count: 5 }
+      ];
+      var TOTAL_Q = ROUNDS.reduce(function (s, r) { return s + r.count; }, 0);
+
+      /* ================= State ================= */
+      var state = {
+        playing: false,
+        mode: "letters",
+        round: 0,          // 0-based
+        qInRound: 0,       // questions answered this round
+        score: 0,
+        correct: 0,
+        target: null,      // current question object
+        balloons: [],      // live balloon records
+        spawnTimer: 0,
+        rafId: null,
+        lastTs: 0,
+        sound: true,
+        locked: false      // brief lock after a correct pop
+      };
+
+      /* ================= DOM ================= */
+      var sky = document.getElementById("sky");
+      var qHi = document.getElementById("q-hi");
+      var qEn = document.getElementById("q-en");
+      var qDots = document.getElementById("q-dots");
+      var hudRound = document.getElementById("hud-round");
+      var hudScore = document.getElementById("hud-score");
+      var hudStars = document.getElementById("hud-stars");
+      var feedback = document.getElementById("feedback");
+      var praiseEl = document.getElementById("praise");
+      var scrStart = document.getElementById("screen-start");
+      var scrRound = document.getElementById("screen-round");
+      var scrFinish = document.getElementById("screen-finish");
+
+      /* ================= Sound (WebAudio) ================= */
+      var actx = null;
+      function audio() {
+        if (!actx) {
+          try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) { actx = null; }
+        }
+        if (actx && actx.state === "suspended") actx.resume();
+        return actx;
+      }
+      function tone(freq, t0, dur, type, vol, slideTo) {
+        var ac = audio(); if (!ac || !state.sound) return;
+        var o = ac.createOscillator(), g = ac.createGain();
+        var start = ac.currentTime + t0;
+        o.type = type || "sine";
+        o.frequency.setValueAtTime(freq, start);
+        if (slideTo) o.frequency.exponentialRampToValueAtTime(slideTo, start + dur);
+        g.gain.setValueAtTime(0.0001, start);
+        g.gain.exponentialRampToValueAtTime(vol || 0.22, start + 0.015);
+        g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+        o.connect(g); g.connect(ac.destination);
+        o.start(start); o.stop(start + dur + 0.05);
+      }
+      function sndPop() { tone(520, 0, 0.14, "square", 0.16, 90); tone(180, 0, 0.1, "triangle", 0.2, 60); }
+      function sndCorrect() { [523, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.09, 0.22, "triangle", 0.24); }); }
+      function sndWrong() { tone(220, 0, 0.16, "sine", 0.14, 170); }
+      function sndFanfare() { [392, 523, 659, 784, 659, 784, 1047].forEach(function (f, i) { tone(f, i * 0.11, 0.3, "triangle", 0.24); }); }
+
+      function speak(text) {
+        if (!state.sound) return;
+        try {
+          if (!("speechSynthesis" in window)) return;
+          window.speechSynthesis.cancel();
+          var u = new SpeechSynthesisUtterance(text);
+          u.lang = "hi-IN"; u.rate = 0.92; u.pitch = 1.1;
+          window.speechSynthesis.speak(u);
+        } catch (e) { /* speech is a bonus, never break the game */ }
+      }
+
+      /* ================= Helpers ================= */
+      function rand(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+      function shuffle(a) {
+        for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+        return a;
+      }
+      function pickDistractors(pool, target, count, keyFn) {
+        var copy = pool.filter(function (x) { return keyFn(x) !== keyFn(target); });
+        return shuffle(copy).slice(0, count);
+      }
+      function setFeedback(text, cls) {
+        feedback.textContent = text;
+        feedback.className = "feedback" + (cls ? " " + cls : "");
+      }
+      function updateHUD() {
+        hudRound.textContent = Math.min(state.round + 1, 3) + " / 3";
+        hudScore.textContent = state.score;
+        hudStars.textContent = "★ " + state.correct + " / " + TOTAL_Q;
+        var dots = "";
+        var total = ROUNDS[state.round] ? ROUNDS[state.round].count : 5;
+        for (var d = 0; d < total; d++) {
+          var cls = d < state.qInRound ? "done" : (d === state.qInRound ? "now" : "");
+          dots += '<i class="' + cls + '"></i>';
+        }
+        qDots.innerHTML = dots;
+      }
+
+      /* ================= Questions ================= */
+      function makeQuestion() {
+        var kind = state.mode;
+        if (kind === "mixed") kind = rand(["letters", "numbers", "colors"]);
+        var q = { kind: kind };
+        if (kind === "letters") {
+          var useHindi = Math.random() < 0.45;
+          var pool = useHindi ? HI_LETTERS : EN_LETTERS;
+          q.target = rand(pool);
+          q.options = shuffle([q.target].concat(pickDistractors(pool, q.target, 3, function (x) { return x; })));
+          q.hiHTML = 'कौन सा है <span class="target">“' + q.target + '”</span>?';
+          q.en = "Which balloon has “" + q.target + "”?";
+          q.speak = "कौन सा है " + q.target + "?";
+          q.label = function (opt) { return opt; };
+          q.skin = function () { return rand(BALLOON_SKINS); };
+        } else if (kind === "numbers") {
+          q.target = rand(NUMBERS);
+          q.options = shuffle([q.target].concat(pickDistractors(NUMBERS, q.target, 3, function (x) { return x; })));
+          q.hiHTML = 'कौन सा है <span class="target">' + q.target + '</span>?';
+          q.en = "Which balloon has number " + q.target + "?";
+          q.speak = "कौन सा है " + q.target + "?";
+          q.label = function (opt) { return opt; };
+          q.skin = function () { return rand(BALLOON_SKINS); };
+        } else { // colors
+          q.target = rand(COLORS);
+          q.options = shuffle([q.target].concat(pickDistractors(COLORS, q.target, 3, function (x) { return x.hi; })));
+          q.hiHTML = '<span class="target">' + q.target.hi + '</span> रंग कौन सा है?';
+          q.en = "Which balloon is " + q.target.en + "?";
+          q.speak = q.target.hi + " रंग कौन सा है?";
+          q.label = function () { return "★"; };
+          q.skin = function (opt) { return opt; };
+        }
+        return q;
+      }
+
+      function balloonSVG(skin, label, fontSize) {
+        return '<svg viewBox="0 0 100 130" aria-hidden="true">' +
+          '<ellipse cx="50" cy="44" rx="38" ry="43" fill="' + skin.hex + '"/>' +
+          '<ellipse cx="35" cy="29" rx="11" ry="17" fill="rgba(255,255,255,.45)"/>' +
+          '<polygon points="44,85 56,85 50,96" fill="' + skin.dark + '"/>' +
+          '<path d="M50 96 q6 10 0 18 q-6 8 0 14" stroke="#8a6d3b" stroke-width="2.5" fill="none"/>' +
+          '<text class="b-label" x="50" y="' + (label.length > 1 ? 56 : 59) + '" font-size="' + fontSize + '">' + label + '</text>' +
+          '</svg>';
+      }
+
+      function spawnBalloon(opt, q) {
+        var el = document.createElement("button");
+        el.className = "balloon";
+        el.type = "button";
+        var label = q.label(opt);
+        var fs = label.length > 1 ? 30 : (q.kind === "colors" ? 30 : 36);
+        el.innerHTML = balloonSVG(q.skin(opt), label, fs);
+        el.setAttribute("aria-label", "गुब्बारा " + (q.kind === "colors" ? opt.hi : opt));
+        var skyW = sky.clientWidth;
+        var x = 60 + Math.random() * Math.max(60, skyW - 120);
+        var rec = {
+          el: el, opt: opt, q: q,
+          x: x, y: sky.clientHeight + 30 + Math.random() * 60,
+          speed: ROUNDS[state.round].speed * (0.85 + Math.random() * 0.35),
+          swayPhase: Math.random() * Math.PI * 2,
+          swayAmp: 8 + Math.random() * 10,
+          dead: false
+        };
+        el.style.left = "0px"; el.style.top = "0px";
+        el.style.transform = "translate(" + rec.x + "px," + rec.y + "px)";
+        el.addEventListener("pointerdown", function (ev) { ev.preventDefault(); onPop(rec); });
+        el.addEventListener("click", function () { onPop(rec); });
+        sky.appendChild(el);
+        state.balloons.push(rec);
+      }
+
+      function clearBalloons() {
+        state.balloons.forEach(function (b) { if (b.el.parentNode) b.el.parentNode.removeChild(b.el); });
+        state.balloons = [];
+      }
+
+      function startQuestion() {
+        clearBalloons();
+        state.target = makeQuestion();
+        state.spawnTimer = 0;
+        qHi.innerHTML = state.target.hiHTML;
+        qEn.textContent = state.target.en;
+        updateHUD();
+        speak(state.target.speak);
+        setFeedback("सही वाला गुब्बारा फोड़ो!", "");
+      }
+
+      /* ================= Confetti & burst ================= */
+      var CONFETTI_COLORS = ["#e05260", "#f59e0b", "#43b04c", "#3e9bdc", "#f278b5", "#f5c81e"];
+      var reducedMotion = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      function burst(x, y, color) {
+        for (var i = 0; i < 10; i++) {
+          var p = document.createElement("div");
+          p.className = "particle";
+          p.style.background = i % 3 === 0 ? "#fff" : color;
+          p.style.left = x + "px"; p.style.top = y + "px";
+          sky.appendChild(p);
+          var ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.5;
+          var dist = 42 + Math.random() * 46;
+          p.animate([
+            { transform: "translate(0,0) scale(1)", opacity: 1 },
+            { transform: "translate(" + Math.cos(ang) * dist + "px," + (Math.sin(ang) * dist + 34) + "px) scale(.3)", opacity: 0 }
+          ], { duration: 520, easing: "cubic-bezier(.17,.67,.35,1)" }).onfinish = (function (el) { return function () { el.remove(); }; })(p);
+        }
+      }
+      function confettiRain(count) {
+        if (reducedMotion) count = Math.min(count, 8);
+        for (var i = 0; i < count; i++) {
+          var c = document.createElement("div");
+          c.className = "confetti-bit";
+          c.style.left = Math.random() * 100 + "%";
+          c.style.background = rand(CONFETTI_COLORS);
+          c.style.borderRadius = Math.random() < 0.4 ? "50%" : "2px";
+          sky.appendChild(c);
+          var fall = sky.clientHeight + 60;
+          var anim = c.animate([
+            { transform: "translateY(0) rotate(0deg)", opacity: 1 },
+            { transform: "translateY(" + fall + "px) rotate(" + (360 + Math.random() * 360) + "deg)", opacity: 0.9 }
+          ], { duration: 1600 + Math.random() * 1200, delay: Math.random() * 350, easing: "cubic-bezier(.2,.6,.4,1)" });
+          anim.onfinish = (function (el) { return function () { el.remove(); }; })(c);
+        }
+      }
+
+      /* ================= Pop logic ================= */
+      function onPop(rec) {
+        if (!state.playing || state.locked || rec.dead) return;
+        var now = Date.now();
+        if (rec.lastHit && now - rec.lastHit < 350) return; // pointerdown+click pair = one tap
+        rec.lastHit = now;
+        var q = state.target;
+        var isTarget = q.kind === "colors" ? rec.opt.hi === q.target.hi : rec.opt === q.target;
+        var rect = rec.el.getBoundingClientRect();
+        var skyRect = sky.getBoundingClientRect();
+        var cx = rect.left - skyRect.left + rect.width / 2;
+        var cy = rect.top - skyRect.top + rect.height / 2;
+
+        if (isTarget) {
+          rec.dead = true;
+          state.locked = true;
+          sndPop();
+          setTimeout(sndCorrect, 60);
+          burst(cx, cy, q.kind === "colors" ? q.target.hex : "#f59e0b");
+          rec.el.remove();
+          state.balloons = state.balloons.filter(function (b) { return b !== rec; });
+          state.score += 10;
+          state.correct += 1;
+          state.qInRound += 1;
+          var p = rand(PRAISE);
+          praiseEl.textContent = p[0];
+          praiseEl.classList.remove("show"); void praiseEl.offsetWidth; praiseEl.classList.add("show");
+          setFeedback(p[0] + " +10 अंक · " + p[1], "good");
+          speak(p[0]);
+          confettiRain(14);
+          updateHUD();
+          setTimeout(nextStep, 1150);
+        } else {
+          sndWrong();
+          rec.el.animate([
+            { transform: rec.el.style.transform + " rotate(0deg)" },
+            { transform: rec.el.style.transform + " rotate(-7deg)" },
+            { transform: rec.el.style.transform + " rotate(6deg)" },
+            { transform: rec.el.style.transform + " rotate(0deg)" }
+          ], { duration: 380, easing: "ease-in-out" });
+          setFeedback("ये वाला नहीं — फिर से कोशिश करो! · Not this one, try again!", "try");
+        }
+      }
+
+      function nextStep() {
+        state.locked = false;
+        if (state.qInRound >= ROUNDS[state.round].count) {
+          if (state.round >= ROUNDS.length - 1) { finishGame(); return; }
+          showRoundScreen();
+          return;
+        }
+        startQuestion();
+      }
+
+      function showRoundScreen() {
+        state.playing = false;
+        clearBalloons();
+        sndFanfare();
+        confettiRain(40);
+        var next = state.round + 2;
+        document.getElementById("round-title").textContent = "राउंड " + next + " आ रहा है!";
+        document.getElementById("round-sub").textContent =
+          next === 2 ? "गुब्बारे अब थोड़े तेज़ उड़ेंगे!" : "आख़िरी राउंड — गुब्बारे सबसे तेज़!";
+        document.getElementById("round-sub-en").textContent =
+          next === 2 ? "Balloons fly a little faster now!" : "Final round — the fastest balloons!";
+        var rs = document.getElementById("round-stars");
+        rs.innerHTML = "";
+        for (var i = 0; i < 3; i++) {
+          var sp = document.createElement("span");
+          sp.textContent = "★";
+          sp.style.color = i <= state.round ? "#f59e0b" : "rgba(0,0,0,.18)";
+          rs.appendChild(sp);
+        }
+        setFeedback("राउंड " + (state.round + 1) + " पूरा! शाबाश!", "good");
+        scrRound.hidden = false;
+      }
+
+      function finishGame() {
+        state.playing = false;
+        clearBalloons();
+        sndFanfare();
+        confettiRain(70);
+        var ratio = state.correct / TOTAL_Q;
+        var stars = ratio >= 0.85 ? 3 : (ratio >= 0.55 ? 2 : 1);
+        var fs = document.getElementById("final-stars");
+        fs.innerHTML = "";
+        for (var i = 0; i < 3; i++) {
+          var sp = document.createElement("span");
+          sp.textContent = "★";
+          sp.style.color = "#f59e0b";
+          if (i >= stars) sp.className = "off";
+          fs.appendChild(sp);
+        }
+        document.getElementById("final-score").textContent =
+          "कुल अंक: " + state.score + " · सही जवाब: " + state.correct + " / " + TOTAL_Q;
+        document.getElementById("final-msg").textContent =
+          stars === 3 ? "वाह! तुम तो चैम्पियन हो!" : (stars === 2 ? "बहुत बढ़िया खेले! थोड़ी और practice!" : "अच्छी कोशिश! फिर खेलो, और सीखो!");
+        qHi.textContent = "खेल ख़त्म!";
+        qEn.textContent = "Game over — well played!";
+        setFeedback("खेल ख़त्म! फिर से खेलने के लिए बटन दबाओ।", "good");
+        speak("खेल ख़त्म! बहुत बढ़िया खेले!");
+        scrFinish.hidden = false;
+      }
+
+      /* ================= Game flow ================= */
+      function startGame(mode) {
+        state.mode = mode;
+        state.round = 0;
+        state.qInRound = 0;
+        state.score = 0;
+        state.correct = 0;
+        state.locked = false;
+        state.playing = true;
+        scrStart.hidden = true;
+        scrRound.hidden = true;
+        scrFinish.hidden = true;
+        audio(); // unlock audio on the tap
+        startQuestion();
+        startLoop();
+      }
+
+      function startLoop() {
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.lastTs = 0;
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      function tick(ts) {
+        if (!state.playing) { state.rafId = null; return; }
+        if (!state.lastTs) state.lastTs = ts;
+        var dt = Math.min(0.05, (ts - state.lastTs) / 1000);
+        state.lastTs = ts;
+        var H = sky.clientHeight;
+
+        // spawn remaining balloons for this question, staggered
+        var need = state.target ? state.target.options.length : 0;
+        var alive = state.balloons.length;
+        state.spawnTimer -= dt;
+        if (state.target && !state.locked && alive < need && state.spawnTimer <= 0) {
+          var usedOpts = state.balloons.map(function (b) { return b.opt; });
+          var remaining = state.target.options.filter(function (o) { return usedOpts.indexOf(o) === -1; });
+          if (remaining.length) {
+            spawnBalloon(remaining[0], state.target);
+            state.spawnTimer = 0.55;
+          }
+        }
+
+        var missedTarget = false;
+        for (var i = state.balloons.length - 1; i >= 0; i--) {
+          var b = state.balloons[i];
+          b.y -= b.speed * dt;
+          var sway = Math.sin(ts / 700 + b.swayPhase) * b.swayAmp;
+          b.el.style.transform = "translate(" + (b.x + sway) + "px," + b.y + "px)";
+          b.el.style.left = "0px"; b.el.style.top = "0px";
+          if (b.y < -150) {
+            var q = state.target;
+            if (q && !state.locked) {
+              var wasTarget = q.kind === "colors" ? b.opt.hi === q.target.hi : b.opt === q.target;
+              if (wasTarget) missedTarget = true;
+            }
+            b.el.remove();
+            state.balloons.splice(i, 1);
+          }
+        }
+        // If the target floated away and no balloons remain, gently restart the same question
+        if (missedTarget && state.balloons.length === 0 && !state.locked) {
+          setFeedback("अरे! सही गुब्बारा उड़ गया — फिर से आ रहा है!", "try");
+          var sameQ = state.target;
+          state.spawnTimer = 0.4;
+          // respawn by re-issuing options: mark balloons empty and let spawner refill
+          state.balloons = [];
+          // keep same question: spawner uses state.target.options — all are "remaining"
+          void sameQ;
+        }
+        state.rafId = requestAnimationFrame(tick);
+      }
+
+      /* ================= Controls ================= */
+      document.querySelectorAll(".mode-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () { startGame(btn.getAttribute("data-mode")); });
+      });
+      document.getElementById("btn-next-round").addEventListener("click", function () {
+        state.round += 1;
+        state.qInRound = 0;
+        scrRound.hidden = true;
+        state.playing = true;
+        startQuestion();
+        startLoop();
+      });
+      document.getElementById("btn-again").addEventListener("click", function () { startGame(state.mode); });
+      document.getElementById("btn-change-mode").addEventListener("click", goHome);
+      document.getElementById("btn-home").addEventListener("click", goHome);
+      function goHome() {
+        state.playing = false;
+        if (state.rafId) cancelAnimationFrame(state.rafId);
+        state.rafId = null;
+        clearBalloons();
+        scrRound.hidden = true;
+        scrFinish.hidden = true;
+        scrStart.hidden = false;
+        qHi.textContent = "गुब्बारा फोड़ो!";
+        qEn.textContent = "Pop the right balloon!";
+        qDots.innerHTML = "";
+        setFeedback("कोई एक खेल चुनो और शुरू करो!", "");
+        try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (e) {}
+      }
+      var btnSound = document.getElementById("btn-sound");
+      btnSound.addEventListener("click", function () {
+        state.sound = !state.sound;
+        document.getElementById("ico-sound-on").style.display = state.sound ? "" : "none";
+        document.getElementById("ico-sound-off").style.display = state.sound ? "none" : "";
+        if (state.sound) { audio(); sndCorrect(); } else { try { window.speechSynthesis.cancel(); } catch (e) {} }
+      });
+      document.getElementById("btn-listen").addEventListener("click", function () {
+        if (state.target && state.playing) speak(state.target.speak);
+        else speak("गुब्बारा फोड़ो! सही गुब्बारा चुनो!");
+      });
+
+      updateHUD();
+      qDots.innerHTML = "";
+    </script>
+  <div style="text-align:center;padding:14px 10px;background:#fff3e0;border-top:2px solid #ff9800;font-family:sans-serif;font-size:15px;">🎁 <a href="https://t.me/GoodMorningKidsBot" target="_blank" rel="noopener" style="color:#e65100;font-weight:700;">Good Morning Kids Printable Pack (20 pages) — sirf ₹199, yahan se lo!</a></div>
+<!-- Adsterra ads (GitHub Pages site 6231775) -->
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/f2aab14137246b166ffab0c2f48eb225"></script>
+<div id="container-f2aab14137246b166ffab0c2f48eb225"></div>
+<script data-cfasync="false" src="https://bauval.org/14/b26c99f8ab4002c619dc2e982f8e61aa"></script>
+</body>
+</html>

@@ -1,0 +1,747 @@
+<!doctype html>
+<html lang="hi">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Good Habits Game for Kids — अच्छी आदतों का खेल</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #fff6e9;
+        --bg-soft: #ffeeda;
+        --card: #ffffff;
+        --ink: #3d2b16;
+        --ink-soft: #7a5c38;
+        --saffron: #f5820b;
+        --saffron-deep: #d96a00;
+        --green: #2ea84e;
+        --green-soft: #e3f6e8;
+        --sky: #1d9bd1;
+        --sky-soft: #e2f4fd;
+        --pink: #e7548c;
+        --pink-soft: #fde7f1;
+        --gold: #ffb400;
+        --line: #f3ddba;
+        --wrong: #e05252;
+        --shadow: 0 6px 0 rgba(160, 100, 20, .18), 0 14px 28px rgba(160, 100, 20, .12);
+        color-scheme: light;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #221607;
+          --bg-soft: #2e1e0a;
+          --card: #33240f;
+          --ink: #ffeeda;
+          --ink-soft: #d9b98c;
+          --saffron: #ff9a2e;
+          --saffron-deep: #f5820b;
+          --green: #4cc96e;
+          --green-soft: #173d22;
+          --sky: #4db8e8;
+          --sky-soft: #12303f;
+          --pink: #f07ba9;
+          --pink-soft: #3f1c2c;
+          --gold: #ffc233;
+          --line: #54390f;
+          --wrong: #ff7a7a;
+          --shadow: 0 6px 0 rgba(0,0,0,.35), 0 14px 28px rgba(0,0,0,.35);
+          color-scheme: dark;
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        font-family: "Baloo 2", system-ui, sans-serif;
+        background:
+          radial-gradient(220px 220px at 12% -40px, var(--bg-soft), transparent 70%),
+          radial-gradient(260px 260px at 95% 10%, var(--bg-soft), transparent 70%),
+          var(--bg);
+        color: var(--ink);
+        min-height: 100vh;
+        -webkit-tap-highlight-color: transparent;
+      }
+      .wrap { max-width: 640px; margin: 0 auto; padding: 16px 16px 40px; }
+
+      /* ---------- Top bar ---------- */
+      .topbar {
+        display: flex; align-items: center; gap: 10px;
+        padding: 6px 2px 14px;
+      }
+      .topbar .sun { font-size: 34px; line-height: 1; }
+      .topbar .brand { flex: 1; min-width: 0; }
+      .topbar .brand .b1 { font-size: 20px; font-weight: 800; line-height: 1.1; }
+      .topbar .brand .b2 { font-size: 13px; font-weight: 600; color: var(--ink-soft); letter-spacing: .02em; }
+      .star-pill {
+        display: flex; align-items: center; gap: 6px;
+        background: var(--card); border: 3px solid var(--gold);
+        border-radius: 999px; padding: 6px 14px 6px 10px;
+        font-size: 20px; font-weight: 800; line-height: 1;
+        box-shadow: var(--shadow);
+      }
+      .star-pill .st { font-size: 22px; }
+      .icon-btn {
+        width: 48px; height: 48px; flex: 0 0 auto;
+        border-radius: 50%; border: 3px solid var(--line);
+        background: var(--card); font-size: 22px; cursor: pointer;
+        display: grid; place-items: center;
+      }
+      .icon-btn:active { transform: scale(.94); }
+
+      /* ---------- Screens ---------- */
+      .screen { display: none; }
+      .screen.on { display: block; animation: pop .25s ease; }
+      @keyframes pop { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      @media (prefers-reduced-motion: reduce) {
+        .screen.on { animation: none; }
+        * { transition: none !important; }
+      }
+
+      .hero { text-align: center; padding: 8px 4px 4px; }
+      .hero .big { font-size: 56px; line-height: 1.1; }
+      .hero h1 { font-size: 30px; font-weight: 800; margin: 6px 0 2px; line-height: 1.2; }
+      .hero p { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink-soft); }
+      .hero .howto {
+        margin: 14px auto 0; max-width: 460px;
+        background: var(--card); border: 3px dashed var(--line);
+        border-radius: 18px; padding: 10px 14px;
+        font-size: 15px; font-weight: 600; color: var(--ink-soft); line-height: 1.45;
+      }
+
+      .mode-grid { display: grid; gap: 14px; margin-top: 20px; }
+      @media (min-width: 520px) { .mode-grid { grid-template-columns: 1fr 1fr; } }
+      .mode-card {
+        border: none; cursor: pointer; text-align: left;
+        border-radius: 26px; padding: 20px 18px 18px;
+        font-family: inherit; color: #fff;
+        box-shadow: 0 7px 0 rgba(0,0,0,.16), 0 16px 30px rgba(120,60,0,.18);
+        transition: transform .12s ease;
+        min-height: 150px;
+      }
+      .mode-card:active { transform: translateY(4px) scale(.99); box-shadow: 0 3px 0 rgba(0,0,0,.16); }
+      .mode-card .emo { font-size: 46px; display: block; line-height: 1.1; }
+      .mode-card .t1 { font-size: 23px; font-weight: 800; line-height: 1.2; margin-top: 6px; display: block; }
+      .mode-card .t2 { font-size: 14px; font-weight: 600; opacity: .92; display: block; margin-top: 2px; }
+      .mode-card .cnt { display: inline-block; margin-top: 10px; background: rgba(255,255,255,.25); border-radius: 999px; padding: 3px 12px; font-size: 13px; font-weight: 700; }
+      .mode-home { background: linear-gradient(150deg, #ff9a2e, #f5820b 60%, #e06f00); }
+      .mode-school { background: linear-gradient(150deg, #38b6e8, #1d9bd1 60%, #0f83b8); }
+
+      /* ---------- Game ---------- */
+      .progress-row { display: flex; align-items: center; gap: 10px; margin: 2px 0 12px; }
+      .back-btn {
+        border: 3px solid var(--line); background: var(--card); color: var(--ink);
+        border-radius: 999px; font-family: inherit; font-weight: 800; font-size: 15px;
+        padding: 8px 16px; cursor: pointer; min-height: 44px;
+      }
+      .back-btn:active { transform: scale(.96); }
+      .track { flex: 1; height: 16px; background: var(--bg-soft); border: 3px solid var(--line); border-radius: 999px; overflow: hidden; }
+      .track .fill { height: 100%; width: 0%; background: linear-gradient(90deg, var(--gold), var(--saffron)); border-radius: 999px; transition: width .4s ease; }
+      .qcount { font-weight: 800; font-size: 15px; color: var(--ink-soft); white-space: nowrap; }
+
+      .qcard {
+        background: var(--card); border: 3px solid var(--line);
+        border-radius: 26px; box-shadow: var(--shadow);
+        padding: 20px 18px 18px; text-align: center;
+      }
+      .qcard .scene { font-size: 64px; line-height: 1.15; }
+      .qcard h2 { font-size: 24px; font-weight: 800; line-height: 1.3; margin: 8px 0 2px; }
+      .qcard .en { font-size: 15px; font-weight: 600; color: var(--ink-soft); margin: 0; line-height: 1.4; }
+
+      .options { display: grid; gap: 12px; margin-top: 16px; }
+      .opt {
+        display: flex; align-items: center; gap: 14px;
+        width: 100%; text-align: left; cursor: pointer;
+        background: var(--card); border: 3px solid var(--line);
+        border-radius: 22px; padding: 12px 16px;
+        font-family: inherit; color: var(--ink);
+        box-shadow: 0 5px 0 rgba(160,100,20,.15);
+        min-height: 76px; transition: transform .1s ease, border-color .15s ease, background .15s ease;
+      }
+      .opt:active { transform: scale(.98); }
+      .opt .emo { font-size: 40px; line-height: 1; flex: 0 0 auto; }
+      .opt .lbl { flex: 1; min-width: 0; }
+      .opt .lbl .h { display: block; font-size: 19px; font-weight: 800; line-height: 1.25; }
+      .opt .lbl .e { display: block; font-size: 13px; font-weight: 600; color: var(--ink-soft); }
+      .opt .tick { font-size: 26px; flex: 0 0 auto; width: 30px; text-align: center; }
+      .opt.correct { border-color: var(--green); background: var(--green-soft); }
+      .opt.wrong { border-color: var(--wrong); opacity: .55; }
+      .opt.wrong .emo { filter: grayscale(.6); }
+      .opt:disabled { cursor: default; }
+
+      .feedback {
+        margin-top: 16px; border-radius: 22px; padding: 16px;
+        font-size: 17px; font-weight: 700; line-height: 1.45; display: none;
+      }
+      .feedback.show { display: block; animation: pop .25s ease; }
+      .feedback.good { background: var(--green-soft); border: 3px solid var(--green); }
+      .feedback.hint { background: var(--pink-soft); border: 3px solid var(--pink); }
+      .feedback .fh { font-size: 20px; font-weight: 800; display: block; margin-bottom: 2px; }
+      .feedback .en { font-size: 14px; font-weight: 600; color: var(--ink-soft); display: block; margin-top: 3px; }
+
+      .next-btn {
+        display: none; width: 100%; margin-top: 14px;
+        border: none; cursor: pointer; border-radius: 999px;
+        background: linear-gradient(180deg, var(--saffron), var(--saffron-deep));
+        color: #fff; font-family: inherit; font-size: 21px; font-weight: 800;
+        padding: 15px 20px; min-height: 58px;
+        box-shadow: 0 6px 0 rgba(160,80,0,.35);
+      }
+      .next-btn.show { display: block; }
+      .next-btn:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(160,80,0,.35); }
+
+      /* ---------- Result ---------- */
+      .result-card {
+        background: var(--card); border: 3px solid var(--line);
+        border-radius: 28px; box-shadow: var(--shadow);
+        padding: 28px 20px 24px; text-align: center;
+      }
+      .result-card .trophy { font-size: 72px; line-height: 1.1; }
+      .result-card h2 { font-size: 28px; font-weight: 800; margin: 8px 0 4px; line-height: 1.25; }
+      .result-card p { margin: 0; font-size: 16px; font-weight: 600; color: var(--ink-soft); line-height: 1.5; }
+      .star-row { font-size: 30px; letter-spacing: 4px; margin: 14px 0 4px; line-height: 1.3; word-break: break-all; }
+      .star-row .off { opacity: .22; filter: grayscale(1); }
+      .result-btns { display: grid; gap: 12px; margin-top: 20px; }
+      .btn-main, .btn-ghost {
+        border-radius: 999px; font-family: inherit; font-size: 19px; font-weight: 800;
+        padding: 14px 20px; min-height: 56px; cursor: pointer;
+      }
+      .btn-main { border: none; background: linear-gradient(180deg, var(--green), #238c3e); color: #fff; box-shadow: 0 6px 0 rgba(20,90,40,.35); }
+      .btn-main:active { transform: translateY(3px); box-shadow: 0 3px 0 rgba(20,90,40,.35); }
+      .btn-ghost { border: 3px solid var(--line); background: var(--card); color: var(--ink); }
+      .btn-ghost:active { transform: scale(.98); }
+
+      footer {
+        text-align: center; margin-top: 28px;
+        font-size: 14px; font-weight: 600; color: var(--ink-soft); line-height: 1.6;
+      }
+      footer .by { font-size: 15px; font-weight: 800; color: var(--ink); }
+
+      /* star burst */
+      .burst-star {
+        position: fixed; z-index: 50; pointer-events: none;
+        font-size: 26px; animation: burst .9s ease-out forwards;
+      }
+      @keyframes burst {
+        0% { transform: translate(0,0) scale(.4) rotate(0deg); opacity: 1; }
+        100% { transform: translate(var(--dx), var(--dy)) scale(1.15) rotate(160deg); opacity: 0; }
+      }
+      @media (prefers-reduced-motion: reduce) { .burst-star { display: none; } }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="sun" aria-hidden="true">🌞</div>
+        <div class="brand">
+          <div class="b1">अच्छी आदतों का खेल</div>
+          <div class="b2">Good Habits Game · Good Morning Kids</div>
+        </div>
+        <div class="star-pill" title="आपके सितारे / Your stars"><span class="st">⭐</span><span id="starCount">0</span></div>
+        <button class="icon-btn" id="soundBtn" aria-label="आवाज़ चालू / बंद — Sound on or off">🔊</button>
+      </div>
+
+      <!-- HOME -->
+      <section class="screen on" id="scrHome">
+        <div class="hero">
+          <div class="big" aria-hidden="true">🌈</div>
+          <h1>खेलो और सीखो!</h1>
+          <p>Play &amp; Learn — रोज़ की अच्छी आदतें और स्कूल के नियम</p>
+          <div class="howto">सही जवाब चुनो, सितारे ⭐ जीतो! गलत हो जाए तो कोई बात नहीं — एक hint मिलेगा और दूसरा मौका भी।<br />Pick the right answer and win stars. A wrong tap gives you a hint and one more try!</div>
+        </div>
+        <div class="mode-grid">
+          <button class="mode-card mode-home" id="modeHome">
+            <span class="emo" aria-hidden="true">🏠</span>
+            <span class="t1">रोज़ की अच्छी आदतें</span>
+            <span class="t2">Good Habits at Home</span>
+            <span class="cnt">10 सवाल · 10 Questions</span>
+          </button>
+          <button class="mode-card mode-school" id="modeSchool">
+            <span class="emo" aria-hidden="true">🏫</span>
+            <span class="t1">स्कूल में कैसे रहें</span>
+            <span class="t2">Good Behaviour at School</span>
+            <span class="cnt">10 सवाल · 10 Questions</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- GAME -->
+      <section class="screen" id="scrGame">
+        <div class="progress-row">
+          <button class="back-btn" id="backBtn">← घर</button>
+          <div class="track"><div class="fill" id="progFill"></div></div>
+          <div class="qcount" id="qCount">1 / 10</div>
+        </div>
+        <div class="qcard">
+          <div class="scene" id="qScene" aria-hidden="true">🪥</div>
+          <h2 id="qText"></h2>
+          <p class="en" id="qTextEn"></p>
+        </div>
+        <div class="options" id="options"></div>
+        <div class="feedback" id="feedback" role="status"></div>
+        <button class="next-btn" id="nextBtn">अगला सवाल →</button>
+      </section>
+
+      <!-- RESULT -->
+      <section class="screen" id="scrResult">
+        <div class="result-card">
+          <div class="trophy" id="resTrophy" aria-hidden="true">🏆</div>
+          <h2 id="resTitle">शाबाश!</h2>
+          <div class="star-row" id="resStars"></div>
+          <p id="resMsg"></p>
+          <div class="result-btns">
+            <button class="btn-main" id="againBtn">🔁 फिर से खेलो · Play Again</button>
+            <button class="btn-ghost" id="homeBtn">🏠 घर वापस · Home</button>
+          </div>
+        </div>
+      </section>
+
+      <footer>
+        <div class="by">By Mahesh Kumar</div>
+        <div>Good Morning Kids — खेल-खेल में सीखो, रोज़ एक अच्छी आदत 🌻</div>
+      </footer>
+    </div>
+
+    <script>
+      "use strict";
+
+      var PRAISE = [
+        { h: "शाबाश! 🎉", e: "Well done!" },
+        { h: "बहुत बढ़िया! 🌟", e: "Great job!" },
+        { h: "वाह! सही जवाब! 👏", e: "Wow, correct answer!" },
+        { h: "सुपरस्टार! 🌈", e: "You are a superstar!" },
+        { h: "एकदम सही! 💪", e: "Absolutely right!" }
+      ];
+
+      var QUESTIONS = {
+        home: [
+          {
+            scene: "🌅", q: "सुबह उठकर सबसे पहले क्या करना चाहिए?",
+            en: "What should you do first after waking up in the morning?",
+            opts: [
+              { emo: "🪥", h: "Brush करना", e: "Brush your teeth", ok: true },
+              { emo: "📺", h: "TV देखना", e: "Watch TV", ok: false },
+              { emo: "🍫", h: "Chocolate खाना", e: "Eat chocolate", ok: false }
+            ],
+            hint: "सोचो — मुँह साफ़ और fresh किससे होता है? दाँतों को सुबह-सुबह साफ़ करना चाहिए!",
+            hintEn: "Think — what makes your mouth clean and fresh? Brush first!"
+          },
+          {
+            scene: "🍽️", q: "खाना खाने से पहले क्या करना चाहिए?",
+            en: "What should you do before eating food?",
+            opts: [
+              { emo: "📱", h: "Mobile चलाना", e: "Play on mobile", ok: false },
+              { emo: "🧼", h: "साबुन से हाथ धोना", e: "Wash hands with soap", ok: true },
+              { emo: "🏃", h: "बाहर भाग जाना", e: "Run outside", ok: false }
+            ],
+            hint: "हाथों पर छोटे-छोटे कीटाणु होते हैं। खाना खाने से पहले उन्हें धोना ज़रूरी है!",
+            hintEn: "Tiny germs live on our hands. Wash them before eating!"
+          },
+          {
+            scene: "🥣", q: "सुबह का नाश्ता कैसा होना चाहिए?",
+            en: "What is a good breakfast in the morning?",
+            opts: [
+              { emo: "🍟", h: "सिर्फ़ Chips", e: "Only chips", ok: false },
+              { emo: "🍬", h: "सिर्फ़ मिठाई", e: "Only sweets", ok: false },
+              { emo: "🥛", h: "दूध, फल और रोटी", e: "Milk, fruit and roti", ok: true }
+            ],
+            hint: "अच्छा नाश्ता हमें दिन भर खेलने और पढ़ने की ताक़त देता है!",
+            hintEn: "A healthy breakfast gives you energy to play and learn all day!"
+          },
+          {
+            scene: "🧸", q: "खेलने के बाद खिलौने कहाँ रखने चाहिए?",
+            en: "Where should you keep your toys after playing?",
+            opts: [
+              { emo: "🧺", h: "अपनी जगह / टोकरी में", e: "In their place / basket", ok: true },
+              { emo: "🛏️", h: "बिस्तर के नीचे फेंक देना", e: "Throw under the bed", ok: false },
+              { emo: "🚪", h: "दरवाज़े पर छोड़ देना", e: "Leave at the door", ok: false }
+            ],
+            hint: "चीज़ें अपनी जगह पर रखो तो अगली बार आसानी से मिल जाती हैं!",
+            hintEn: "Keep things in their place and you will find them easily next time!"
+          },
+          {
+            scene: "🎁", q: "कोई आपको कुछ दे, तो क्या कहना चाहिए?",
+            en: "When someone gives you something, what should you say?",
+            opts: [
+              { emo: "😶", h: "कुछ नहीं कहना", e: "Say nothing", ok: false },
+              { emo: "🙏", h: "धन्यवाद / Thank You", e: "Say thank you", ok: true },
+              { emo: "🖐️", h: "और दो!", e: "Give me more!", ok: false }
+            ],
+            hint: "एक छोटा-सा 'Thank You' सामने वाले को बहुत खुश कर देता है!",
+            hintEn: "A small 'Thank You' makes the other person very happy!"
+          },
+          {
+            scene: "🧃", q: "आपको कुछ चाहिए, तो कैसे माँगना चाहिए?",
+            en: "How should you ask when you want something?",
+            opts: [
+              { emo: "😢", h: "रोने लगना", e: "Start crying", ok: false },
+              { emo: "✊", h: "छीन लेना", e: "Snatch it", ok: false },
+              { emo: "🙂", h: "Please कहकर प्यार से", e: "Say 'Please' politely", ok: true }
+            ],
+            hint: "'Please' एक जादुई शब्द है — प्यार से माँगो, सब खुश होकर देते हैं!",
+            hintEn: "'Please' is a magic word — ask politely and everyone is happy to share!"
+          },
+          {
+            scene: "🤧", q: "छींक या खाँसी आए तो क्या करना चाहिए?",
+            en: "What should you do when you sneeze or cough?",
+            opts: [
+              { emo: "🤲", h: "दोस्त की तरफ़ मुँह करके", e: "Towards your friend", ok: false },
+              { emo: "🧻", h: "रुमाल या Tissue से मुँह ढकना", e: "Cover mouth with hanky/tissue", ok: true },
+              { emo: "🙌", h: "हवा में ज़ोर से छींकना", e: "Sneeze loudly in the air", ok: false }
+            ],
+            hint: "मुँह ढकने से कीटाणु दूसरों तक नहीं पहुँचते। सब स्वस्थ रहते हैं!",
+            hintEn: "Covering your mouth stops germs from reaching others!"
+          },
+          {
+            scene: "🦷", q: "रात को सोने से पहले क्या करना चाहिए?",
+            en: "What should you do before going to sleep at night?",
+            opts: [
+              { emo: "📺", h: "देर तक TV देखना", e: "Watch TV late", ok: false },
+              { emo: "🍭", h: "खूब सारी मिठाई खाना", e: "Eat lots of sweets", ok: false },
+              { emo: "🪥", h: "Brush करके Good Night कहना", e: "Brush and say Good Night", ok: true }
+            ],
+            hint: "रात को Brush करने से दाँत मज़बूत रहते हैं और कीड़े नहीं लगते!",
+            hintEn: "Brushing at night keeps teeth strong and cavity-free!"
+          },
+          {
+            scene: "🛏️", q: "सुबह उठकर अपने बिस्तर का क्या करना चाहिए?",
+            en: "What should you do with your bed after waking up?",
+            opts: [
+              { emo: "🧹", h: "बिस्तर ठीक करके रखना", e: "Make your bed neatly", ok: true },
+              { emo: "😴", h: "वैसा ही गन्दा छोड़ देना", e: "Leave it messy", ok: false },
+              { emo: "🧸", h: "सारे खिलौने बिखेर देना", e: "Spread all toys on it", ok: false }
+            ],
+            hint: "अपना काम ख़ुद करने वाले बच्चे सबके प्यारे होते हैं!",
+            hintEn: "Children who do their own work are loved by everyone!"
+          },
+          {
+            scene: "🚰", q: "पानी पीने के बाद गिलास कहाँ रखना चाहिए?",
+            en: "Where should you keep the glass after drinking water?",
+            opts: [
+              { emo: "🪑", h: "कुर्सी पर छोड़ देना", e: "Leave it on the chair", ok: false },
+              { emo: "🏠", h: "Kitchen में सही जगह पर", e: "In its place in the kitchen", ok: true },
+              { emo: "🛋️", h: "Sofa पर रख देना", e: "Keep it on the sofa", ok: false }
+            ],
+            hint: "हर चीज़ की एक जगह होती है — गिलास की जगह Kitchen में है!",
+            hintEn: "Everything has its place — the glass belongs in the kitchen!"
+          }
+        ],
+        school: [
+          {
+            scene: "👩‍🏫", q: "Teacher class में पढ़ा रही हैं, आपको क्या करना चाहिए?",
+            en: "The teacher is teaching in class. What should you do?",
+            opts: [
+              { emo: "👂", h: "ध्यान से सुनना", e: "Listen carefully", ok: true },
+              { emo: "💬", h: "दोस्त से बातें करना", e: "Chat with a friend", ok: false },
+              { emo: "😴", h: "Desk पर सो जाना", e: "Sleep on the desk", ok: false }
+            ],
+            hint: "ध्यान से सुनोगे तो सब कुछ जल्दी समझ आएगा और Teacher भी खुश होंगी!",
+            hintEn: "Listen carefully and you will understand everything quickly!"
+          },
+          {
+            scene: "🙋", q: "Class में कुछ बोलना हो तो क्या करना चाहिए?",
+            en: "If you want to speak in class, what should you do?",
+            opts: [
+              { emo: "📣", h: "बीच में चिल्ला देना", e: "Shout out loudly", ok: false },
+              { emo: "✋", h: "हाथ उठाकर इंतज़ार करना", e: "Raise your hand and wait", ok: true },
+              { emo: "🏃", h: "खड़े होकर भागना", e: "Stand up and run", ok: false }
+            ],
+            hint: "हाथ उठाना Class का नियम है — आपकी बारी ज़रूर आएगी!",
+            hintEn: "Raising your hand is the class rule — your turn will surely come!"
+          },
+          {
+            scene: "🧩", q: "दोस्त के पास अच्छा खिलौना है। आपको भी खेलना है, तो क्या करेंगे?",
+            en: "Your friend has a nice toy and you want to play too. What will you do?",
+            opts: [
+              { emo: "✊", h: "छीन लेना", e: "Snatch it away", ok: false },
+              { emo: "😭", h: "रोने लगना", e: "Start crying", ok: false },
+              { emo: "🤝", h: "प्यार से माँगना, बारी-बारी खेलना", e: "Ask nicely and take turns", ok: true }
+            ],
+            hint: "Share करने से दोस्ती बढ़ती है और खेल और मज़ेदार हो जाता है!",
+            hintEn: "Sharing grows friendship and makes play more fun!"
+          },
+          {
+            scene: "🍬", q: "Class को साफ़ रखने के लिए कचरा कहाँ डालना चाहिए?",
+            en: "To keep the classroom clean, where should you throw the wrapper?",
+            opts: [
+              { emo: "🗑️", h: "Dustbin में", e: "In the dustbin", ok: true },
+              { emo: "🪟", h: "खिड़की से बाहर", e: "Out of the window", ok: false },
+              { emo: "🪑", h: "Desk के नीचे", e: "Under the desk", ok: false }
+            ],
+            hint: "साफ़ Class में पढ़ने का मन करता है। कचरा हमेशा Dustbin में!",
+            hintEn: "A clean class makes learning fun. Waste always goes in the dustbin!"
+          },
+          {
+            scene: "🤕", q: "खेलते समय आपका दोस्त गिर गया। आप क्या करेंगे?",
+            en: "Your friend fell down while playing. What will you do?",
+            opts: [
+              { emo: "😂", h: "हँसने लगना", e: "Start laughing", ok: false },
+              { emo: "🚶", h: "चुपचाप चले जाना", e: "Walk away quietly", ok: false },
+              { emo: "🤗", h: "उठने में मदद करना", e: "Help them get up", ok: true }
+            ],
+            hint: "मुसीबत में दोस्त की मदद करना ही सच्ची दोस्ती है!",
+            hintEn: "Helping a friend in trouble is true friendship!"
+          },
+          {
+            scene: "🍱", q: "Lunch time में खाना कैसे खाना चाहिए?",
+            en: "How should you eat your food at lunch time?",
+            opts: [
+              { emo: "🙈", h: "छुपाकर अकेले खाना", e: "Hide and eat alone", ok: false },
+              { emo: "😋", h: "दोस्तों के साथ बाँटकर खाना", e: "Share and eat with friends", ok: true },
+              { emo: "🍔", h: "दोस्त का खाना ले लेना", e: "Take a friend's food", ok: false }
+            ],
+            hint: "बाँटकर खाने से खाना और स्वादिष्ट लगता है!",
+            hintEn: "Food tastes better when shared with friends!"
+          },
+          {
+            scene: "🚶", q: "School में Line में कैसे खड़े होना चाहिए?",
+            en: "How should you stand in a line at school?",
+            opts: [
+              { emo: "🏃", h: "धक्का देकर सबसे आगे", e: "Push and go first", ok: false },
+              { emo: "😌", h: "शांति से अपनी बारी का इंतज़ार", e: "Wait quietly for your turn", ok: true },
+              { emo: "↔️", h: "बीच में घुस जाना", e: "Jump into the middle", ok: false }
+            ],
+            hint: "सबकी बारी आती है — इंतज़ार करना भी एक अच्छी आदत है!",
+            hintEn: "Everyone gets a turn — waiting patiently is a good habit too!"
+          },
+          {
+            scene: "❓", q: "Teacher से कुछ पूछना हो तो कैसे पूछना चाहिए?",
+            en: "How should you ask the teacher a question?",
+            opts: [
+              { emo: "🙋", h: "हाथ उठाकर 'Excuse me' कहकर", e: "Raise hand and say 'Excuse me'", ok: true },
+              { emo: "📢", h: "ज़ोर से चिल्लाकर", e: "Shout loudly", ok: false },
+              { emo: "🤫", h: "कभी पूछना ही नहीं", e: "Never ask anything", ok: false }
+            ],
+            hint: "सवाल पूछने से ही सीखते हैं — बस तरीका प्यार भरा होना चाहिए!",
+            hintEn: "Asking questions is how we learn — just ask politely!"
+          },
+          {
+            scene: "📚", q: "अपनी किताबें और Pencil कैसी रखनी चाहिए?",
+            en: "How should you keep your books and pencils?",
+            opts: [
+              { emo: "💔", h: "तोड़कर फेंक देना", e: "Break and throw them", ok: false },
+              { emo: "🎒", h: "संभालकर Bag में रखना", e: "Keep them safely in the bag", ok: true },
+              { emo: "🌧️", h: "बाहर बारिश में छोड़ देना", e: "Leave them in the rain", ok: false }
+            ],
+            hint: "किताबें हमारी दोस्त हैं — उनकी देखभाल करना हमारा काम है!",
+            hintEn: "Books are our friends — taking care of them is our job!"
+          },
+          {
+            scene: "🏫", q: "School से घर जाते समय Teacher को क्या कहना चाहिए?",
+            en: "What should you say to your teacher when leaving school?",
+            opts: [
+              { emo: "🏃", h: "बिना बोले भाग जाना", e: "Run away without saying anything", ok: false },
+              { emo: "🙈", h: "छुप जाना", e: "Hide away", ok: false },
+              { emo: "👋", h: "Bye / नमस्ते कहकर जाना", e: "Say Bye / Namaste", ok: true }
+            ],
+            hint: "जाते समय प्यार से 'Bye Teacher' कहो — Teacher का दिन बन जाएगा!",
+            hintEn: "A sweet 'Bye Teacher' makes your teacher's day!"
+          }
+        ]
+      };
+
+      var state = {
+        mode: null,
+        list: [],
+        idx: 0,
+        stars: 0,
+        roundStars: 0,
+        tries: 0,
+        locked: false,
+        sound: true
+      };
+
+      var $ = function (id) { return document.getElementById(id); };
+      var scrHome = $("scrHome"), scrGame = $("scrGame"), scrResult = $("scrResult");
+
+      function show(el) {
+        [scrHome, scrGame, scrResult].forEach(function (s) { s.classList.remove("on"); });
+        el.classList.add("on");
+        window.scrollTo(0, 0);
+      }
+
+      function shuffle(a) {
+        for (var i = a.length - 1; i > 0; i--) {
+          var j = Math.floor(Math.random() * (i + 1));
+          var t = a[i]; a[i] = a[j]; a[j] = t;
+        }
+        return a;
+      }
+
+      /* ---------- Sound (tiny WebAudio chimes) ---------- */
+      var actx = null;
+      function tone(freq, t0, dur, type) {
+        if (!state.sound) return;
+        try {
+          if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+          if (actx.state === "suspended") actx.resume();
+          var o = actx.createOscillator(), g = actx.createGain();
+          o.type = type || "sine";
+          o.frequency.value = freq;
+          var start = actx.currentTime + t0;
+          g.gain.setValueAtTime(0.0001, start);
+          g.gain.exponentialRampToValueAtTime(0.22, start + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, start + dur);
+          o.connect(g); g.connect(actx.destination);
+          o.start(start); o.stop(start + dur + 0.05);
+        } catch (e) { /* sound is a bonus; ignore failures */ }
+      }
+      function sndGood() { tone(523, 0, 0.22); tone(659, 0.1, 0.22); tone(784, 0.2, 0.34); }
+      function sndTry() { tone(330, 0, 0.2, "triangle"); tone(262, 0.14, 0.26, "triangle"); }
+      function sndWin() { tone(523, 0, 0.2); tone(659, 0.12, 0.2); tone(784, 0.24, 0.2); tone(1047, 0.36, 0.45); }
+
+      $("soundBtn").addEventListener("click", function () {
+        state.sound = !state.sound;
+        this.textContent = state.sound ? "🔊" : "🔇";
+        if (state.sound) sndGood();
+      });
+
+      /* ---------- Game flow ---------- */
+      function startGame(mode) {
+        state.mode = mode;
+        state.list = shuffle(QUESTIONS[mode].slice());
+        state.idx = 0;
+        state.roundStars = 0;
+        show(scrGame);
+        renderQ();
+      }
+
+      function renderQ() {
+        var item = state.list[state.idx];
+        state.tries = 0;
+        state.locked = false;
+        $("qScene").textContent = item.scene;
+        $("qText").textContent = item.q;
+        $("qTextEn").textContent = item.en;
+        $("qCount").textContent = (state.idx + 1) + " / " + state.list.length;
+        $("progFill").style.width = (state.idx / state.list.length * 100) + "%";
+        var fb = $("feedback");
+        fb.className = "feedback"; fb.innerHTML = "";
+        $("nextBtn").classList.remove("show");
+
+        var box = $("options");
+        box.innerHTML = "";
+        shuffle(item.opts.slice()).forEach(function (o) {
+          var b = document.createElement("button");
+          b.className = "opt";
+          b.innerHTML = '<span class="emo" aria-hidden="true"></span>' +
+            '<span class="lbl"><span class="h"></span><span class="e"></span></span>' +
+            '<span class="tick" aria-hidden="true"></span>';
+          b.querySelector(".emo").textContent = o.emo;
+          b.querySelector(".h").textContent = o.h;
+          b.querySelector(".e").textContent = o.e;
+          b.addEventListener("click", function () { pick(b, o); });
+          box.appendChild(b);
+        });
+      }
+
+      function starBurst(fromEl) {
+        if (!fromEl) return;
+        var r = fromEl.getBoundingClientRect();
+        var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+        for (var i = 0; i < 10; i++) {
+          var s = document.createElement("span");
+          s.className = "burst-star";
+          s.textContent = i % 3 === 0 ? "🎉" : "⭐";
+          var ang = (Math.PI * 2 * i) / 10 + Math.random() * 0.5;
+          var dist = 70 + Math.random() * 70;
+          s.style.setProperty("--dx", Math.cos(ang) * dist + "px");
+          s.style.setProperty("--dy", Math.sin(ang) * dist - 30 + "px");
+          s.style.left = cx + "px"; s.style.top = cy + "px";
+          document.body.appendChild(s);
+          (function (el) { setTimeout(function () { el.remove(); }, 950); })(s);
+        }
+      }
+
+      function pick(btn, opt) {
+        if (state.locked || btn.disabled) return;
+        var item = state.list[state.idx];
+        var fb = $("feedback");
+        if (opt.ok) {
+          state.locked = true;
+          btn.classList.add("correct");
+          btn.querySelector(".tick").textContent = "✅";
+          var all = $("options").children;
+          for (var i = 0; i < all.length; i++) all[i].disabled = true;
+          state.stars++; state.roundStars++;
+          $("starCount").textContent = state.stars;
+          sndGood();
+          starBurst(btn);
+          var p = PRAISE[Math.floor(Math.random() * PRAISE.length)];
+          var bonus = state.tries === 0 ? "पहली बार में सही — एक सितारा मिला! ⭐" : "दूसरी कोशिश में सही — सितारा मिला! ⭐";
+          fb.className = "feedback show good";
+          fb.innerHTML = '<span class="fh"></span><span class="bd"></span><span class="en"></span>';
+          fb.querySelector(".fh").textContent = p.h;
+          fb.querySelector(".bd").textContent = bonus;
+          fb.querySelector(".en").textContent = p.e + (state.tries === 0 ? " Correct on the first try — you earned a star!" : " Correct on the second try — you earned a star!");
+          var nb = $("nextBtn");
+          nb.textContent = state.idx === state.list.length - 1 ? "खेल ख़त्म — नतीजा देखो 🏆" : "अगला सवाल →";
+          nb.classList.add("show");
+          $("progFill").style.width = ((state.idx + 1) / state.list.length * 100) + "%";
+        } else {
+          state.tries++;
+          btn.classList.add("wrong");
+          btn.querySelector(".tick").textContent = "💭";
+          btn.disabled = true;
+          sndTry();
+          fb.className = "feedback show hint";
+          if (state.tries === 1) {
+            fb.innerHTML = '<span class="fh">कोई बात नहीं! एक Hint सुनो 💡</span><span class="bd"></span><span class="en"></span>';
+            fb.querySelector(".bd").textContent = item.hint;
+            fb.querySelector(".en").textContent = "No worries! Here is a hint — try once more. " + item.hintEn;
+          } else {
+            fb.innerHTML = '<span class="fh">फिर से सोचो, आप कर सकते हो! 💪</span><span class="bd"></span><span class="en"></span>';
+            fb.querySelector(".bd").textContent = item.hint;
+            fb.querySelector(".en").textContent = "Think again, you can do it! " + item.hintEn;
+          }
+        }
+      }
+
+      $("nextBtn").addEventListener("click", function () {
+        state.idx++;
+        if (state.idx >= state.list.length) { finish(); } else { renderQ(); }
+      });
+
+      function finish() {
+        show(scrResult);
+        var total = state.list.length, got = state.roundStars;
+        var starsHtml = "";
+        for (var i = 0; i < total; i++) {
+          starsHtml += i < got ? "⭐" : '<span class="off">⭐</span>';
+        }
+        $("resStars").innerHTML = starsHtml;
+        var t, m, trophy;
+        if (got === total) {
+          trophy = "🏆"; t = "वाह! सारे सितारे जीत लिए!";
+          m = "आप तो Good Habits के Champion हो! ऐसे ही रोज़ अच्छी आदतें अपनाओ। 🌟<br />You won every star — a true Good Habits Champion!";
+        } else if (got >= total * 0.7) {
+          trophy = "🎉"; t = "बहुत बढ़िया खेले!";
+          m = "थोड़ी-सी और कोशिश और सारे सितारे आपके! रोज़ खेलो, रोज़ सीखो। 🌈<br />Great playing! A little more practice and every star is yours.";
+        } else if (got >= total * 0.4) {
+          trophy = "🌟"; t = "अच्छी कोशिश!";
+          m = "सीखना शुरू हो गया है! एक बार फिर खेलो और ज़्यादा सितारे जीतो। 💪<br />Good try! Play once more and win even more stars.";
+        } else {
+          trophy = "🌱"; t = "कोई बात नहीं, फिर कोशिश करो!";
+          m = "हर बड़ा पेड़ छोटे बीज से बनता है। फिर से खेलो — इस बार और सितारे मिलेंगे! 🌻<br />Every big tree grows from a small seed. Play again and earn more stars!";
+        }
+        $("resTrophy").textContent = trophy;
+        $("resTitle").textContent = t;
+        $("resMsg").innerHTML = m + '<br /><br /><strong>' + got + " / " + total + " सितारे · stars</strong>";
+        sndWin();
+      }
+
+      $("modeHome").addEventListener("click", function () { startGame("home"); });
+      $("modeSchool").addEventListener("click", function () { startGame("school"); });
+      $("againBtn").addEventListener("click", function () { startGame(state.mode); });
+      $("homeBtn").addEventListener("click", function () { show(scrHome); });
+      $("backBtn").addEventListener("click", function () { show(scrHome); });
+    </script>
+  <div style="text-align:center;padding:14px 10px;background:#fff3e0;border-top:2px solid #ff9800;font-family:sans-serif;font-size:15px;">🎁 <a href="https://t.me/GoodMorningKidsBot" target="_blank" rel="noopener" style="color:#e65100;font-weight:700;">Good Morning Kids Printable Pack (20 pages) — sirf ₹199, yahan se lo!</a></div>
+<!-- Adsterra ads (GitHub Pages site 6231775) -->
+<script async fetchpriority="high" data-cfasync="false" src="https://bauval.org/21/f2aab14137246b166ffab0c2f48eb225"></script>
+<div id="container-f2aab14137246b166ffab0c2f48eb225"></div>
+<script data-cfasync="false" src="https://bauval.org/14/b26c99f8ab4002c619dc2e982f8e61aa"></script>
+</body>
+</html>
